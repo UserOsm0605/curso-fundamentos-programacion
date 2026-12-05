@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fundamentos de programación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: maestro paciente con pizarrón, mismo formato que el curso de redes
+   IDEA: cuaderno de clase + diagrama de flujo dibujado a mano
+   PICTURE: diagramas de flujo y trazadores que corren el código paso a paso
+   COLOUR and TYPE: rojo de pluma, azul de marcador, verde de aprobado; Kalam + Inter + JetBrains Mono
+   LAYOUT: inicio con nombre, mapa de bloques, lección arriba y práctica abajo */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#14171b);--card:light-dark(#fff,#1c2026);--ink:light-dark(#16181c,#e9eaec);--mute:light-dark(#5b616a,#9ca3ad);--line:light-dark(#dcdfe3,#30363e);--red:light-dark(#c0392b,#ff7d6e);--blue:light-dark(#1f6fb2,#72b6ff);--ok:light-dark(#1d7a46,#5fd18f);--okbg:light-dark(#e9f6ef,#15301f);--badbg:light-dark(#fdeeec,#3a1e1b);--tint:light-dark(#eef5fc,#16222f);--hot:light-dark(#fff3c4,#3a3216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+code,pre,.mono,.fc .mn,.fl input{font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,h5,.hand{font-family:Kalam,"Comic Sans MS",cursive;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,16px) 40px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.r{color:var(--red)}.b{color:var(--blue)}.okt{color:var(--ok)}.mute{color:var(--mute)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:22px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.top .hi{font-family:Kalam,cursive;font-size:24px}
+.top nav{display:flex;flex-wrap:wrap;gap:6px}
+.hero{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(36px,6vw,52px);margin:10px 0 12px}
+.tag{display:inline-block;border:2px solid var(--red);color:var(--red);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
+.hero ol{padding-left:20px;margin:12px 0 0}
+.login{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px;margin-top:22px;max-width:560px}
+.login label{font-weight:600;display:block}
+.login input{width:100%;min-height:48px;font-size:17px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);margin:8px 0 12px}
+.users{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{border-left:4px solid var(--blue);background:var(--tint);border-radius:0 12px 12px 0;padding:12px 14px;margin:18px 0;font-size:15px;max-width:780px}
+/* diagramas de flujo */
+.fc{width:100%;height:auto;display:block;max-width:760px;margin:10px 0}
+.fc .sh{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.fc .io{fill:var(--tint);stroke:var(--blue);stroke-width:1.8}
+.fc .dc{fill:var(--badbg);stroke:var(--red);stroke-width:1.8}
+.fc .ar{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.75}
+.fc text{fill:var(--ink);font:600 14px Inter,sans-serif;text-anchor:middle}
+.fc .lb{font:700 13px Kalam,cursive;fill:var(--red)}
+.fc .mn{font:600 13px "JetBrains Mono",monospace}
+.fc .hot .sh,.fc .hot .io,.fc .hot .dc{fill:var(--hot);stroke:var(--ok);stroke-width:3}
+.fc .ar.hot{stroke:var(--ok);stroke-width:3;opacity:1}
+.fc .ah{fill:var(--ink)}
+.ttl{font-size:clamp(30px,5vw,42px);margin:4px 0 12px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:16px 0}
+.mod{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.mod.done{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.mod h3{font-size:22px}
+.mod .st{font-size:14px;color:var(--mute)}.mod.done .st{color:var(--ok);font-weight:600}
+.mod button{margin-top:auto;align-self:flex-start}
+.prog{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 4px;max-width:560px}.prog b{display:block;height:100%;background:var(--ok);transition:width .5s}
+.crumb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 8px}
+.lesson{max-width:860px}
+.lesson h3{font-size:24px;margin:26px 0 8px;color:var(--red)}
+.lesson p,.lesson li{max-width:70ch}
+.board{font-family:Kalam,cursive;font-size:20px;line-height:1.45;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;overflow-x:auto}
+.sheet{background:repeating-linear-gradient(var(--card) 0 29px,var(--line) 29px 30px);line-height:30px;padding-top:6px}
+.tip{border-left:4px solid var(--red);padding:6px 0 6px 14px;margin:14px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.t{border-collapse:collapse;font-size:15px;margin:8px 0;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.t th{background:var(--tint);font-weight:600}
+.t .n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+/* código */
+.lang{display:inline-block;font-weight:700;font-size:13px;border-radius:999px;padding:1px 10px;margin:0 0 4px;border:2px solid var(--blue);color:var(--blue)}
+.lang.ps{border-color:var(--red);color:var(--red)}
+.code{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 0;margin:0 0 8px;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto}
+.code .L{display:block;white-space:pre;padding-right:14px;transition:background .2s}
+.code .ln{display:inline-block;width:2.4em;text-align:right;margin-right:12px;color:var(--mute);user-select:none}
+.code .L.on{background:var(--hot);box-shadow:inset 4px 0 var(--ok)}
+.code .k{color:var(--blue);font-weight:600}.code .s{color:var(--ok)}.code .cm{color:var(--mute);font-style:italic}.code .nu{color:var(--red)}
+/* trazador */
+.tr{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px;margin:14px 0}
+.tr .code{margin:0}
+.trg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:700px){.trg{grid-template-columns:1fr}}
+.vars{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.frame{border:1px dashed var(--line);border-radius:10px;padding:6px 8px;flex:1 1 100%}
+.frame>b{font-size:13px;color:var(--mute)}
+.vv{display:inline-flex;flex-direction:column;align-items:center;border:2px solid var(--line);border-radius:10px;padding:2px 10px;margin:4px 6px 0 0;min-width:56px;background:var(--bg)}
+.vv small{color:var(--mute);font-size:12px;font-family:"JetBrains Mono",monospace}.vv b{font-family:Kalam,cursive;font-size:24px;color:var(--blue)}
+.vv.ch{border-color:var(--ok);background:var(--okbg)}
+.con{background:light-dark(#16181c,#0b0d10);color:#d7f5de;font:14px/1.5 "JetBrains Mono",monospace;border-radius:10px;padding:8px 12px;min-height:3.2em;white-space:pre-wrap;margin-top:8px}
+.trn{margin:8px 0;font-size:15px;min-height:2.4em}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0}
+.ctl input[type=range]{flex:1 1 220px;accent-color:var(--red);min-height:44px}
+.ctl select,.ctl input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+.ctl input[type=number]{width:96px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.res div{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.res span{display:block;color:var(--mute);font-size:13px}.res strong{font-family:Kalam,cursive;font-size:24px;color:var(--blue);white-space:nowrap}
+/* arreglos */
+.arr{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.cell{border:2px solid var(--line);border-radius:10px;min-width:62px;text-align:center;background:var(--card);padding:4px 6px;transition:background .25s,border-color .25s}
+.cell b{display:block;font-family:Kalam,cursive;font-size:26px;color:var(--blue)}
+.cell small{display:block;color:var(--mute);font:12px "JetBrains Mono",monospace}
+.cell.on{border-color:var(--red);background:var(--badbg)}.cell.on b{color:var(--red)}
+.mat{display:grid;grid-template-columns:repeat(3,64px);gap:6px;margin:10px 0}
+.mat .cell.dg{border-color:var(--ok);background:var(--okbg)}
+.tutor{border:1px dashed var(--red);border-radius:12px;padding:10px 14px;margin:22px 0;background:var(--card)}
+.tutor summary{cursor:pointer;font-weight:700;color:var(--red);min-height:32px}
+.tutor li{margin:4px 0}
+/* práctica */
+.prac{margin-top:30px;border-top:3px solid var(--red);padding-top:16px}
+.prac>h3{font-size:28px}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center}
+.q{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--card)}
+.q.ok{border-color:var(--ok);background:var(--okbg)}.q.bad{border-color:var(--red);background:var(--badbg)}
+.q h4{font-size:20px;margin-bottom:6px}
+.q p{margin:4px 0 10px}
+.q .code{background:var(--bg)}
+.ask{font-weight:600}
+.fields{display:flex;flex-wrap:wrap;gap:10px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.fl input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);width:170px}
+.fl.wide{flex:1 1 100%}.fl.wide input{width:100%;font-family:"JetBrains Mono",monospace}
+input.ok{border-color:var(--ok)!important;box-shadow:inset 0 0 0 1px var(--ok)}input.bad{border-color:var(--red)!important;box-shadow:inset 0 0 0 1px var(--red)}
+.fix{color:var(--red);font-weight:600;font-size:13px;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.exp{margin-top:10px;font-size:15px}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:2}
+.score{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:16px 0}
+.score .big{font-family:Kalam,cursive;font-size:clamp(52px,10vw,76px);line-height:1}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.et{border-collapse:collapse;font-size:14px;margin:8px 0;width:100%}
+.et th,.et td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+code,pre,pre *,.mono,.fc .mn,.fl input,.con{font-variant-ligatures:none!important;font-feature-settings:"calt" 0,"liga" 0!important}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top" id="top" hidden><span class="hi" id="hi"></span><nav><button data-go="mapa">Mapa del curso</button><button data-go="errores">Mis errores</button><button id="salir">Cambiar de usuario</button></nav></div>
+
+<section class="view on" id="v-inicio">
+<div class="hero">
+<div>
+<span class="tag">Asesorías de programación</span>
+<h1>Fundamentos de programación en C y PSeInt</h1>
+<p>Un curso de práctica paso a paso: primero te explica con diagramas y código que corre línea por línea, luego resuelves ejercicios nuevos escribiendo tus respuestas, te califica y te enseña a corregir tus errores.</p>
+<ol>
+<li><b>Bloques 1 a 3:</b> entrada y salida, decisiones y ciclos.</li>
+<li><b>Bloques 4 a 6:</b> funciones, arreglos y estructuras.</li>
+<li><b>Examen final:</b> ejercicios de todo el semestre mezclados.</li>
+</ol>
+</div>
+<div id="heroFig" aria-hidden="true"></div>
+</div>
+<form class="login" id="login">
+<label for="nombre">Escribe tu nombre para iniciar sesión</label>
+<input id="nombre" maxlength="40" autocomplete="off" placeholder="Tu nombre">
+<button class="pri" type="submit">Entrar al curso</button>
+<div class="users" id="users"></div>
+</form>
+<div class="note"><b>Importante: tu progreso se guarda solo en este dispositivo.</b> Queda guardado con tu nombre en este navegador. Para conservarlo, entra siempre desde el mismo dispositivo y navegador, con el mismo nombre. Si cambias de celular o computadora, usas modo incógnito o borras los datos del navegador, empezarás de cero.</div>
+<p id="nostore" class="r" hidden>Este navegador no permite guardar datos: puedes practicar, pero tu progreso se perderá al cerrar la página.</p>
+</section>
+
+<section class="view" id="v-mapa">
+<h2 class="ttl">Mapa del curso</h2>
+<p class="mute" id="avance"></p>
+<div class="prog"><b id="avbar" style="width:0"></b></div>
+<div class="mods" id="mods"></div>
+<div class="note">Sigue los bloques en orden. Un bloque queda <b>completado</b> cuando sacas 8 o más en una ronda. Todo se guarda en este dispositivo y navegador, con tu nombre.</div>
+<p><button id="borrar">Borrar mi progreso</button> <span id="borrarok"></span></p>
+</section>
+
+<!-- ============ BLOQUE 1 ============ -->
+<section class="view" id="v-b1">
+<div class="crumb"><button data-go="mapa">← Mapa</button><span class="mute">Bloque 1 · <span class="best"></span></span></div>
+<h2 class="ttl">① Entrada, proceso y salida</h2>
+<div class="lesson">
+<p>Todo programa hace tres cosas: <b>lee</b> datos (entrada), <b>calcula</b> (proceso) y <b>muestra</b> resultados (salida). Si identificas esas tres partes en el enunciado, ya tienes medio programa.</p>
+<div id="fc1"></div>
+<div class="two">
+<div>
+<h3>Variables y tipos</h3>
+<p>Una variable es una caja con nombre que guarda un dato. En C, antes de usarla dices de qué tipo es.</p>
+</div>
+<div class="scroll"><table class="t"><tr><th>C</th><th>Formato</th><th>PSeInt</th><th>Ejemplo</th></tr>
+<tr><td><code>int</code></td><td><code>%d</code></td><td>Entero</td><td>25</td></tr>
+<tr><td><code>float</code></td><td><code>%f</code>, <code>%.2f</code></td><td>Real</td><td>3.14</td></tr>
+<tr><td><code>char</code></td><td><code>%c</code></td><td>Caracter</td><td>'A'</td></tr>
+<tr><td><code>char s[30]</code></td><td><code>%s</code></td><td>Cadena</td><td>"Ana"</td></tr></table></div>
+</div>
+<h3>El mismo programa en C y en PSeInt</h3>
+<p>Área y perímetro de un rectángulo. Fíjate que cada línea de C tiene su pareja en PSeInt.</p>
+<div class="two"><div><span class="lang">C</span><pre class="code" data-src="b1c"></pre></div><div><span class="lang ps">PSeInt</span><pre class="code" data-src="b1p"></pre></div></div>
+<p class="tip"><code>scanf</code> necesita <code>&amp;</code> antes de la variable: le dice <b>dónde</b> guardar lo que tecleas. <code>printf</code> no lo lleva.</p>
+<h3>La trampa de la división entera</h3>
+<p>Si divides dos <code>int</code>, C <b>corta</b> los decimales. El operador <code>%</code> te da el residuo. Cambia los números y mira:</p>
+<div class="ctl"><label>a = <input type="number" id="da" value="7"></label><label>b = <input type="number" id="db" value="2"></label></div>
+<div class="res" id="dres"></div>
+<h3>Así se escribe en la hoja (prueba de escritorio)</h3>
+<div class="board sheet">base = 4 , altura = 2.5<br>area = 4 × 2.5 = <span class="b">10.00</span><br>perimetro = 2 × (4 + 2.5) = <span class="b">13.00</span></div>
+<p class="tip">Prueba de escritorio = correr el programa a mano con datos concretos. Es la forma más rápida de encontrar errores sin computadora.</p>
+<details class="tutor"><summary>Notas para el asesor</summary><ul>
+<li>Empieza preguntando: “¿qué datos te dan y qué te piden?”. Que subraye entradas y salidas en el enunciado.</li>
+<li>Errores típicos: olvidar <code>&amp;</code> en <code>scanf</code>, usar <code>%d</code> con un <code>float</code>, dividir enteros y esperar decimales, no recompilar antes de correr.</li>
+<li>Ejercicio para dejar: convertir grados Celsius a Fahrenheit (F = C × 9 / 5 + 32). Pregunta qué pasa si escribe <code>9 / 5</code> con enteros.</li>
+</ul></details>
+</div>
+<div class="prac" data-m="b1"></div>
+</section>
+
+<!-- ============ BLOQUE 2 ============ -->
+<section class="view" id="v-b2">
+<div class="crumb"><button data-go="mapa">← Mapa</button><span class="mute">Bloque 2 · <span class="best"></span></span></div>
+<h2 class="ttl">② Decisiones: if, else if y switch</h2>
+<div class="lesson">
+<p>Una decisión es una pregunta de sí o no. Si la respuesta es sí, el programa toma un camino; si no, toma otro. Cuando los casos se excluyen entre sí, usa <b>una sola cadena</b> <code>if / else if / else</code>, no varios <code>if</code> sueltos.</p>
+<h3>Mueve la calificación y mira el camino</h3>
+<div class="ctl"><label for="cr"><b>cal = <span id="cv" class="hand r" style="font-size:24px">7</span></b></label><input type="range" id="cr" min="0" max="10" step="0.5" value="7"></div>
+<div id="fc2"></div>
+<div class="two"><div><span class="lang">C</span><pre class="code" data-src="b2c" id="code2"></pre></div><div><span class="lang ps">PSeInt</span><pre class="code" data-src="b2p"></pre></div></div>
+<p class="tip">El segundo <code>if</code> no necesita <code>cal &gt;= 6</code>: si el programa llegó ahí, ya sabe que no es menor que 6.</p>
+<h3>Operadores</h3>
+<div class="scroll"><table class="t"><tr><th>Qué hace</th><th>C</th><th>PSeInt</th></tr>
+<tr><td>Igual / diferente</td><td><code>==</code> / <code>!=</code></td><td><code>=</code> / <code>&lt;&gt;</code></td></tr>
+<tr><td>Mayor, menor</td><td><code>&gt; &lt; &gt;= &lt;=</code></td><td>igual</td></tr>
+<tr><td>Y / O / NO</td><td><code>&amp;&amp;</code> / <code>||</code> / <code>!</code></td><td><code>Y</code> / <code>O</code> / <code>NO</code></td></tr>
+<tr><td>Residuo</td><td><code>%</code></td><td><code>MOD</code></td></tr>
+<tr><td>Asignar</td><td><code>=</code></td><td><code>&lt;-</code></td></tr></table></div>
+<p>En C, una comparación vale <b>1</b> si es verdadera y <b>0</b> si es falsa. Truco del residuo: <code>n % 2 == 0</code> dice si es par; <code>n % 10</code> da el último dígito.</p>
+<h3>switch: cuando comparas contra valores exactos</h3>
+<div class="two"><div><span class="lang">C</span><pre class="code" data-src="b2s"></pre></div><div><span class="lang ps">PSeInt</span><pre class="code" data-src="b2sp"></pre></div></div>
+<div class="board">Sin <span class="r">break</span>, C sigue ejecutando los casos de abajo.<br>opcion = 1 y sin break en el case 1 → imprime <span class="b">Sumar</span> y también <span class="b">Restar</span></div>
+<details class="tutor"><summary>Notas para el asesor</summary><ul>
+<li>Dibuja el rombo antes del código. Pregunta qué pasa en los bordes: 6, 8 y 9 exactos.</li>
+<li>Errores típicos: <code>if (x = 5)</code> en vez de <code>==</code>, un <code>;</code> después del <code>if (...)</code>, escribir <code>10 &lt; x &lt; 20</code> como en matemáticas, olvidar <code>break</code>.</li>
+<li>Ejercicio para dejar: leer un año y decir si es bisiesto (divisible entre 4 y no entre 100, o divisible entre 400).</li>
+</ul></details>
+</div>
+<div class="prac" data-m="b2"></div>
+</section>
+
+<!-- ============ BLOQUE 3 ============ -->
+<section class="view" id="v-b3">
+<div class="crumb"><button data-go="mapa">← Mapa</button><span class="mute">Bloque 3 · <span class="best"></span></span></div>
+<h2 class="ttl">③ Ciclos, contadores y acumuladores</h2>
+<div class="lesson">
+<p>Un ciclo repite un bloque mientras una condición sea verdadera. Con ciclos aparecen dos variables que usarás siempre: el <b>contador</b> (suma 1 cada vuelta) y el <b>acumulador</b> (suma un valor cada vuelta). Las dos <b>empiezan en 0</b>.</p>
+<div id="fc3"></div>
+<h3>Córrelo paso a paso</h3>
+<p>Elige hasta qué número sumar y avanza línea por línea. Mira cómo cambian <code>i</code> y <code>suma</code>.</p>
+<div class="tr" id="tr3"></div>
+<h3>Los tres ciclos</h3>
+<div class="scroll"><table class="t"><tr><th>Ciclo</th><th>Cuándo usarlo</th><th>C</th><th>PSeInt</th></tr>
+<tr><td>for</td><td>Sabes cuántas vueltas</td><td><code>for (i = 1; i &lt;= n; i++)</code></td><td><code>Para i &lt;- 1 Hasta n</code></td></tr>
+<tr><td>while</td><td>Repites mientras algo pase (centinela)</td><td><code>while (n != 0)</code></td><td><code>Mientras n &lt;&gt; 0 Hacer</code></td></tr>
+<tr><td>do-while</td><td>Al menos una vuelta (menús)</td><td><code>do { } while (op != 0);</code></td><td><code>Repetir … Hasta Que op = 0</code></td></tr></table></div>
+<p class="tip">Ojo: <code>Hasta Que</code> de PSeInt lleva la condición <b>al revés</b> que el <code>while</code> de C. C repite <b>mientras</b> op ≠ 0; PSeInt repite <b>hasta que</b> op = 0.</p>
+<h3>Centinela: leer hasta que llegue un 0</h3>
+<div class="two"><div><span class="lang">C</span><pre class="code" data-src="b3w"></pre></div><div><span class="lang ps">PSeInt</span><pre class="code" data-src="b3wp"></pre></div></div>
+<div class="board sheet">Entradas: 5, -2, 8, 0<br>n=5 → cont=1, suma=5 · n=-2 → cont=2, suma=3 · n=8 → cont=3, suma=<span class="b">11</span><br>n=0 → se sale. El 0 no se cuenta.</div>
+<details class="tutor"><summary>Notas para el asesor</summary><ul>
+<li>Usa el trazador de arriba con n = 4 y que el alumno prediga cada valor antes de dar “Siguiente”.</li>
+<li>Errores típicos: acumulador sin inicializar, reiniciar el contador dentro del ciclo, <code>;</code> después del <code>for (...)</code>, olvidar volver a leer dentro del <code>while</code> (ciclo infinito).</li>
+<li>Ejercicio para dejar: leer números hasta un 0 y decir cuántos fueron pares y el promedio de todos.</li>
+</ul></details>
+</div>
+<div class="prac" data-m="b3"></div>
+</section>
+
+<!-- ============ BLOQUE 4 ============ -->
+<section class="view" id="v-b4">
+<div class="crumb"><button data-go="mapa">← Mapa</button><span class="mute">Bloque 4 · <span class="best"></span></span></div>
+<h2 class="ttl">④ Funciones y paso por referencia</h2>
+<div class="lesson">
+<p>Una función es un pedazo de programa con nombre: recibe datos (<b>parámetros</b>), hace su trabajo y puede <b>regresar</b> un resultado con <code>return</code>. Si no regresa nada, su tipo es <code>void</code> (en PSeInt, un SubProceso).</p>
+<div id="fc4"></div>
+<h3>Las tres partes en C</h3>
+<ol><li><b>Prototipo</b> arriba de <code>main</code>: avisa que la función existe. Termina en <code>;</code>.</li><li><b>Llamada</b> dentro de <code>main</code>: <code>p = promedio(x, y);</code></li><li><b>Definición</b>: el cuerpo, con su <code>return</code>.</li></ol>
+<h3>Córrelo paso a paso</h3>
+<p>Mira cómo al llamar a la función se crea una caja nueva con sus propias variables, y cómo desaparece al regresar.</p>
+<div class="tr" id="tr4"></div>
+<span class="lang ps">PSeInt</span><pre class="code" data-src="b4p"></pre>
+<h3>Por valor y por referencia</h3>
+<p>Por valor, la función recibe una <b>copia</b>: si la cambia, la original no se entera. Por referencia (con <code>*</code> y <code>&amp;</code>), recibe la <b>dirección</b> de la variable y sí la cambia.</p>
+<div class="two"><div><span class="lang">C</span><pre class="code" data-src="b4r"></pre></div><div><span class="lang ps">PSeInt</span><pre class="code" data-src="b4rp"></pre></div></div>
+<div class="board">En la definición: <span class="r">int *a</span> (recibe una dirección)<br>Al usarla dentro: <span class="r">*a</span> (el valor que está en esa dirección)<br>Al llamarla: <span class="b">intercambia(&amp;x, &amp;y)</span> (mandas la dirección)</div>
+<details class="tutor"><summary>Notas para el asesor</summary><ul>
+<li>Compara una función con una receta: los ingredientes son los parámetros y el platillo es el <code>return</code>.</li>
+<li>Errores típicos: olvidar el prototipo o que no coincida con la definición, olvidar el <code>return</code>, llamar sin <code>&amp;</code> a una función que espera puntero, poner tipo a un solo parámetro (<code>int a, b</code>).</li>
+<li>Ejercicio para dejar: <code>int esPrimo(int n)</code> que regrese 1 o 0, y un <code>main</code> que imprima los primos del 1 al 50.</li>
+</ul></details>
+</div>
+<div class="prac" data-m="b4"></div>
+</section>
+
+<!-- ============ BLOQUE 5 ============ -->
+<section class="view" id="v-b5">
+<div class="crumb"><button data-go="mapa">← Mapa</button><span class="mute">Bloque 5 · <span class="best"></span></span></div>
+<h2 class="ttl">⑤ Arreglos, cadenas y matrices</h2>
+<div class="lesson">
+<p>Un arreglo es una fila de cajas del mismo tipo con un solo nombre. Cada caja se identifica por su <b>índice</b>. En C el primer índice es <b>0</b> y el último es <b>n − 1</b>. En PSeInt (como lo usamos en el curso) empieza en <b>1</b> y termina en <b>n</b>.</p>
+<h3>Mueve el índice</h3>
+<div class="ctl"><label for="ar"><b>i = <span id="av" class="hand r" style="font-size:24px">2</span></b></label><input type="range" id="ar" min="0" max="5" value="2"></div>
+<div class="arr" id="arr"></div>
+<p id="arrtxt" class="board"></p>
+<h3>Recorrer un arreglo: suma y mayor</h3>
+<div class="two"><div><span class="lang">C</span><pre class="code" data-src="b5c"></pre></div><div><span class="lang ps">PSeInt</span><pre class="code" data-src="b5p"></pre></div></div>
+<p class="tip">Para el mayor, empieza con el <b>primer elemento</b>, no con 0: si todos fueran negativos, 0 te daría un resultado falso.</p>
+<h3>Cadenas: arreglos de caracteres</h3>
+<p>Una cadena en C es un arreglo de <code>char</code> que termina con <code>'\0'</code>. <code>strlen</code> cuenta las letras sin el <code>'\0'</code>. Para comparar cadenas usa <code>strcmp</code>, nunca <code>==</code>.</p>
+<pre class="code" data-src="b5s"></pre>
+<h3>Matrices: filas y columnas</h3>
+<p><code>m[f][c]</code>: primero la fila, luego la columna. Se recorren con dos ciclos anidados. La diagonal principal son las casillas donde <code>f == c</code> (en verde):</p>
+<div class="two"><div class="mat" id="mat"></div><div><span class="lang">C</span><pre class="code" data-src="b5m"></pre></div></div>
+<details class="tutor"><summary>Notas para el asesor</summary><ul>
+<li>Dibuja las cajas con su índice abajo, siempre. La mitad de los errores son por el índice.</li>
+<li>Errores típicos: <code>i &lt;= n</code> en vez de <code>i &lt; n</code> (se sale del arreglo), comparar cadenas con <code>==</code>, olvidar que <code>fgets</code> guarda el Enter, confundir fila y columna.</li>
+<li>Ejercicio para dejar: leer 10 números, mostrarlos al revés y decir cuántos están arriba del promedio.</li>
+</ul></details>
+</div>
+<div class="prac" data-m="b5"></div>
+</section>
+
+<!-- ============ BLOQUE 6 ============ -->
+<section class="view" id="v-b6">
+<div class="crumb"><button data-go="mapa">← Mapa</button><span class="mute">Bloque 6 · <span class="best"></span></span></div>
+<h2 class="ttl">⑥ Estructuras (struct)</h2>
+<div class="lesson">
+<p>Un <code>struct</code> junta datos de <b>distinto tipo</b> que describen una sola cosa: un alumno tiene nombre (texto), edad (entero) y promedio (decimal). Es como una ficha con varios campos. Con un arreglo de structs tienes una tabla: cada elemento es un renglón.</p>
+<div id="fc6"></div>
+<pre class="code" data-src="b6c"></pre>
+<div class="board">Variable sola: <span class="b">a.edad</span><br>Elemento de arreglo: <span class="b">grupo[2].promedio</span><br>Con puntero: <span class="b">p-&gt;edad</span> (es lo mismo que (*p).edad)</div>
+<h3>¿Y en PSeInt?</h3>
+<p>PSeInt no tiene registros. Lo mismo se hace con <b>arreglos paralelos</b>: un arreglo por campo, y el mismo índice une los datos de un alumno.</p>
+<pre class="code" data-src="b6p"></pre>
+<details class="tutor"><summary>Notas para el asesor</summary><ul>
+<li>Pide que dibuje la tabla del arreglo de structs antes de programar: columnas = campos, renglones = elementos.</li>
+<li>Errores típicos: olvidar el <code>;</code> después de la llave que cierra el <code>struct</code>, escribir <code>grupo.edad[2]</code> en vez de <code>grupo[2].edad</code>, pasar el struct por valor y esperar que cambie.</li>
+<li>Ejercicio para dejar: 5 libros con título, año y precio; mostrar el más antiguo y el total.</li>
+</ul></details>
+</div>
+<div class="prac" data-m="b6"></div>
+</section>
+
+<section class="view" id="v-final">
+<div class="crumb"><button data-go="mapa">← Mapa</button><span class="mute">Examen final · <span class="best"></span></span></div>
+<h2 class="ttl">Examen final: todo el semestre</h2>
+<div class="lesson">
+<p>Ejercicios mezclados de los seis bloques: qué imprime un código, encontrar el error, funciones, arreglos y structs. Trabaja con papel al lado y haz la prueba de escritorio de cada uno.</p>
+<div class="note"><b>Cómo contestar:</b> en las preguntas de “qué imprime” escribe solo lo que sale en pantalla, sin comillas. Los decimales se aceptan con punto o coma.</div>
+</div>
+<div class="prac" data-m="final"></div>
+</section>
+
+<section class="view" id="v-errores">
+<h2 class="ttl">Mis errores</h2>
+<p class="mute">Aquí se guardan tus últimos errores con la respuesta correcta y cómo se resuelve. Repásalos y vuelve a practicar ese bloque.</p>
+<div id="errlist"></div>
+<p><button id="errclr" hidden>Borrar la lista</button> <span id="errok"></span></p>
+</section>
+
+<footer class="foot">Material de asesoría para practicar Fundamentos de programación en C y PSeInt. Los ejercicios son de práctica; revisa siempre las indicaciones de tu profesor.</footer>
+</div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const toEl=e=>{try{e.scrollIntoView({behavior:'smooth',block:'start'})}catch(_){}};
+
+/* ---------- progreso guardado en este dispositivo ---------- */
+const KEY='fundamentos_curso_v1';
+let DB={users:{},cur:null},canStore=true;
+try{localStorage.setItem(KEY+'_t','1');localStorage.removeItem(KEY+'_t');const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object'&&d.users&&typeof d.users==='object')DB={users:d.users,cur:d.cur||null}}}catch(e){canStore=false}
+const save=()=>{if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){canStore=false;$('#nostore').hidden=false}};
+if(!canStore)$('#nostore').hidden=false;
+const U=()=>DB.cur&&DB.users[DB.cur]?DB.users[DB.cur]:null;
+
+/* ---------- utilidades ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const idiv=(a,b)=>Math.trunc(a/b);
+const imod=(a,b)=>a-b*Math.trunc(a/b);
+const f2=x=>(Math.round(x*100)/100).toFixed(2);
+const ns=v=>norm(v).replace(/\s+/g,'').replace(/["'`]/g,'');
+
+/* ---------- resaltado de código ---------- */
+const RXC=/(\/\/.*$)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(#\w+)|\b(int|float|double|char|void|return|if|else|for|while|do|switch|case|break|default|struct|const|sizeof)\b|\b(\d+(?:\.\d+)?)\b/g;
+const RXP=/(\/\/.*$)|("(?:[^"])*")|('(?:[^'])*')|(#\w+)|\b(Algoritmo|FinAlgoritmo|Definir|Como|Entero|Real|Caracter|Cadena|Logico|Leer|Escribir|Si|Entonces|SiNo|FinSi|Para|Hasta|Con|Paso|Hacer|FinPara|Mientras|FinMientras|Repetir|Que|Segun|FinSegun|De|Otro|Modo|Dimension|Funcion|FinFuncion|SubProceso|FinSubProceso|Por|Referencia|Valor|MOD|Y|O|NO)\b|\b(\d+(?:\.\d+)?)\b/g;
+const hlLine=(s,ps)=>{const rx=ps?RXP:RXC;rx.lastIndex=0;let out='',last=0,m;
+ while((m=rx.exec(s))){out+=esc(s.slice(last,m.index));const cls=m[1]?'cm':(m[2]||m[3])?'s':m[4]?'k':m[5]?'k':'nu';out+=`<span class="${cls}">${esc(m[0])}</span>`;last=rx.lastIndex;if(m[0]==='')rx.lastIndex++}
+ return out+esc(s.slice(last))};
+const codeHTML=(src,ps)=>src.split('\n').map((l,i)=>`<span class="L" data-l="${i+1}"><span class="ln">${i+1}</span>${hlLine(l,ps)}</span>`).join('');
+const isPs=src=>/^\s*(Algoritmo|Funcion|SubProceso|\/\/ PSeInt)/m.test(src)&&!/[{};]\s*$/m.test(src);
+
+const SRC={
+b1c:`#include <stdio.h>
+
+int main() {
+    float base, altura, area, perimetro;
+    printf("Base: ");
+    scanf("%f", &base);
+    printf("Altura: ");
+    scanf("%f", &altura);
+    area = base * altura;
+    perimetro = 2 * (base + altura);
+    printf("Area: %.2f\\n", area);
+    printf("Perimetro: %.2f\\n", perimetro);
+    return 0;
+}`,
+b1p:`Algoritmo Rectangulo
+    Definir base, altura Como Real
+    Definir area, perimetro Como Real
+    Escribir "Base: "
+    Leer base
+    Escribir "Altura: "
+    Leer altura
+    area <- base * altura
+    perimetro <- 2 * (base + altura)
+    Escribir "Area: ", area
+    Escribir "Perimetro: ", perimetro
+FinAlgoritmo`,
+b2c:`float cal;
+printf("Calificacion: ");
+scanf("%f", &cal);
+if (cal < 6) {
+    printf("Reprobado\\n");
+} else if (cal < 8) {
+    printf("Suficiente\\n");
+} else if (cal < 9) {
+    printf("Bien\\n");
+} else {
+    printf("Excelente\\n");
+}`,
+b2p:`Algoritmo Calificacion
+    Definir cal Como Real
+    Escribir "Calificacion: "
+    Leer cal
+    Si cal < 6 Entonces
+        Escribir "Reprobado"
+    SiNo
+        Si cal < 8 Entonces
+            Escribir "Suficiente"
+        SiNo
+            Si cal < 9 Entonces
+                Escribir "Bien"
+            SiNo
+                Escribir "Excelente"
+            FinSi
+        FinSi
+    FinSi
+FinAlgoritmo`,
+b2s:`switch (opcion) {
+    case 1:
+        printf("Sumar\\n");
+        break;
+    case 2:
+        printf("Restar\\n");
+        break;
+    default:
+        printf("Opcion invalida\\n");
+}`,
+b2sp:`Segun opcion Hacer
+    1:
+        Escribir "Sumar"
+    2:
+        Escribir "Restar"
+    De Otro Modo:
+        Escribir "Opcion invalida"
+FinSegun`,
+b3c:`int n, i, suma = 0;
+printf("Hasta que numero? ");
+scanf("%d", &n);
+for (i = 1; i <= n; i++) {
+    suma = suma + i;
+}
+printf("Suma: %d\\n", suma);`,
+b3w:`int n, cont = 0, suma = 0;
+scanf("%d", &n);
+while (n != 0) {
+    cont++;
+    suma = suma + n;
+    scanf("%d", &n);
+}
+printf("%d numeros, suma %d\\n", cont, suma);`,
+b3wp:`Algoritmo Centinela
+    Definir n, cont, suma Como Entero
+    cont <- 0
+    suma <- 0
+    Leer n
+    Mientras n <> 0 Hacer
+        cont <- cont + 1
+        suma <- suma + n
+        Leer n
+    FinMientras
+    Escribir cont, " numeros, suma ", suma
+FinAlgoritmo`,
+b4c:`#include <stdio.h>
+
+float promedio(int a, int b);
+
+int main() {
+    int x = 7, y = 10;
+    float p = promedio(x, y);
+    printf("Promedio: %.2f\\n", p);
+    return 0;
+}
+
+float promedio(int a, int b) {
+    float r = (a + b) / 2.0;
+    return r;
+}`,
+b4p:`Funcion r <- promedio(a, b)
+    Definir r Como Real
+    r <- (a + b) / 2
+FinFuncion
+
+Algoritmo Principal
+    Definir x, y Como Entero
+    Definir p Como Real
+    x <- 7
+    y <- 10
+    p <- promedio(x, y)
+    Escribir "Promedio: ", p
+FinAlgoritmo`,
+b4r:`void intercambia(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+
+int main() {
+    int x = 3, y = 9;
+    intercambia(&x, &y);
+    printf("%d %d\\n", x, y);  // 9 3
+    return 0;
+}`,
+b4rp:`SubProceso intercambia(a Por Referencia, b Por Referencia)
+    Definir t Como Entero
+    t <- a
+    a <- b
+    b <- t
+FinSubProceso
+
+Algoritmo Principal
+    Definir x, y Como Entero
+    x <- 3
+    y <- 9
+    intercambia(x, y)
+    Escribir x, " ", y
+FinAlgoritmo`,
+b5c:`int a[6] = {12, 7, 25, 3, 18, 9};
+int i, suma = 0, mayor = a[0];
+for (i = 0; i < 6; i++) {
+    suma = suma + a[i];
+    if (a[i] > mayor) {
+        mayor = a[i];
+    }
+}
+printf("Suma %d, mayor %d\\n", suma, mayor);`,
+b5p:`Algoritmo Arreglo
+    Definir a, i, suma, mayor Como Entero
+    Dimension a[6]
+    Para i <- 1 Hasta 6 Hacer
+        Leer a[i]
+    FinPara
+    suma <- 0
+    mayor <- a[1]
+    Para i <- 1 Hasta 6 Hacer
+        suma <- suma + a[i]
+        Si a[i] > mayor Entonces
+            mayor <- a[i]
+        FinSi
+    FinPara
+    Escribir "Suma ", suma, ", mayor ", mayor
+FinAlgoritmo`,
+b5s:`#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char s[50];
+    int i, vocales = 0;
+    printf("Palabra: ");
+    fgets(s, 50, stdin);
+    s[strcspn(s, "\\n")] = '\\0';   // quita el Enter
+    for (i = 0; i < strlen(s); i++) {
+        if (strchr("aeiouAEIOU", s[i]) != NULL) {
+            vocales++;
+        }
+    }
+    printf("%s tiene %d letras y %d vocales\\n", s, (int)strlen(s), vocales);
+    if (strcmp(s, "salir") == 0) {
+        printf("Adios\\n");
+    }
+    return 0;
+}`,
+b5m:`int m[3][3] = {{4, 1, 7},
+               {2, 9, 5},
+               {6, 3, 8}};
+int f, c, diag = 0;
+for (f = 0; f < 3; f++) {
+    for (c = 0; c < 3; c++) {
+        if (f == c) {
+            diag = diag + m[f][c];
+        }
+    }
+}
+printf("Diagonal: %d\\n", diag);  // 21`,
+b6c:`#include <stdio.h>
+
+struct alumno {
+    char nombre[30];
+    int edad;
+    float promedio;
+};
+
+int main() {
+    struct alumno grupo[3] = {
+        {"Ana", 19, 8.7},
+        {"Luis", 20, 7.9},
+        {"Sofia", 18, 9.4}
+    };
+    int i, mejor = 0;
+    for (i = 1; i < 3; i++) {
+        if (grupo[i].promedio > grupo[mejor].promedio) {
+            mejor = i;
+        }
+    }
+    printf("Mejor promedio: %s (%.1f)\\n", grupo[mejor].nombre, grupo[mejor].promedio);
+    return 0;
+}`,
+b6p:`Algoritmo Grupo
+    Definir nombre Como Cadena
+    Definir edad, i, mejor Como Entero
+    Definir prom Como Real
+    Dimension nombre[3], edad[3], prom[3]
+    Para i <- 1 Hasta 3 Hacer
+        Leer nombre[i], edad[i], prom[i]
+    FinPara
+    mejor <- 1
+    Para i <- 2 Hasta 3 Hacer
+        Si prom[i] > prom[mejor] Entonces
+            mejor <- i
+        FinSi
+    FinPara
+    Escribir "Mejor promedio: ", nombre[mejor]
+FinAlgoritmo`
+};
+const PSK=['b1p','b2p','b2sp','b3wp','b4p','b4rp','b5p','b6p'];
+$$('pre.code[data-src]').forEach(p=>{const k=p.dataset.src;p.innerHTML=codeHTML(SRC[k],PSK.includes(k))});
+
+/* ---------- diagramas de flujo ---------- */
+const AH=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>`;
+const oval=(x,y,w,t,c='')=>`<g class="${c}"><rect class="sh" x="${x-w/2}" y="${y-22}" width="${w}" height="44" rx="22"/><text x="${x}" y="${y+5}">${t}</text></g>`;
+const para=(x,y,w,t,c='')=>`<g class="${c}"><path class="io" d="M${x-w/2+14} ${y-24}H${x+w/2+8}L${x+w/2-14} ${y+24}H${x-w/2-8}Z"/><text x="${x}" y="${y+5}">${t}</text></g>`;
+const box=(x,y,w,t,c='',mn=true)=>`<g class="${c}"><rect class="sh" x="${x-w/2}" y="${y-24}" width="${w}" height="48" rx="6"/><text class="${mn?'mn':''}" x="${x}" y="${y+5}">${t}</text></g>`;
+const dia=(x,y,w,h,t,c='')=>`<g class="${c}"><path class="dc" d="M${x} ${y-h}L${x+w} ${y}L${x} ${y+h}L${x-w} ${y}Z"/><text class="mn" x="${x}" y="${y+5}">${t}</text></g>`;
+const ar=(d,id,c='')=>`<path class="ar ${c}" d="${d}" marker-end="url(#${id})"/>`;
+const lb=(x,y,t)=>`<text class="lb" x="${x}" y="${y}">${t}</text>`;
+
+const fcLine=()=>`<svg class="fc" viewBox="0 0 760 110" role="img" aria-label="Inicio, leer, calcular, mostrar, fin">${AH('a1')}
+${oval(56,55,84,'Inicio')}${ar('M98 55H128','a1')}
+${para(210,55,140,'Leer base, altura')}${ar('M290 55H322','a1')}
+${box(410,55,160,'area = b × a',  '',true)}${ar('M490 55H522','a1')}
+${para(600,55,120,'Mostrar area')}${ar('M668 55H690','a1')}
+${oval(722,55,60,'Fin')}</svg>`;
+
+const fcChain=cal=>{const p=cal<6?1:cal<8?2:cal<9?3:4,h=(n)=>p>=n?'hot':'',o=n=>p===n?'hot':'';
+ return`<svg class="fc" viewBox="0 0 760 290" role="img" aria-label="Cadena de decisiones de la calificacion">${AH('a2')}
+${para(78,80,120,'Leer cal','hot')}${ar('M146 80H164','a2','hot')}
+${dia(232,80,64,40,'cal < 6','hot')}${ar('M296 80H326','a2',h(2))}${lb(311,70,'no')}
+${dia(394,80,64,40,'cal < 8',h(2))}${ar('M458 80H488','a2',h(3))}${lb(473,70,'no')}
+${dia(556,80,64,40,'cal < 9',h(3))}${ar('M620 80H644','a2',h(4))}${lb(632,70,'no')}
+${box(698,80,96,'Excelente',o(4),false)}
+${ar('M232 120V200','a2',o(1))}${lb(246,166,'sí')}${box(232,226,124,'Reprobado',o(1),false)}
+${ar('M394 120V200','a2',o(2))}${lb(408,166,'sí')}${box(394,226,124,'Suficiente',o(2),false)}
+${ar('M556 120V200','a2',o(3))}${lb(570,166,'sí')}${box(556,226,124,'Bien',o(3),false)}
+</svg>`};
+
+const fcLoop=(id='a3')=>`<svg class="fc" viewBox="0 0 760 330" role="img" aria-label="Diagrama de un ciclo for">${AH(id)}
+${box(300,40,220,'suma = 0, i = 1')}${ar('M300 64V96',id)}
+${dia(300,136,90,40,'i <= n')}${ar('M300 176V214',id)}${lb(316,200,'sí')}
+${box(300,240,200,'suma = suma + i')}${ar('M200 240H186',id)}
+${box(110,240,150,'i = i + 1')}${ar('M110 216V136H206',id)}
+${ar('M390 136H500',id)}${lb(445,126,'no')}
+${para(590,136,150,'Mostrar suma')}${ar('M590 160V214',id)}
+${oval(590,240,70,'Fin')}
+<text class="lb" x="110" y="300">la flecha que regresa es la que hace el ciclo</text></svg>`;
+
+const fcCall=()=>`<svg class="fc" viewBox="0 0 760 210" role="img" aria-label="main llama a promedio y recibe el resultado">${AH('a4')}
+<g><rect class="sh" x="24" y="30" width="270" height="150" rx="10"/><text x="159" y="58">main</text>
+<text class="mn" x="159" y="96">x = 7, y = 10</text><text class="mn" x="159" y="128">p = promedio(x, y)</text><text class="mn" x="159" y="160">printf(p)</text></g>
+<g><rect class="io" x="466" y="30" width="270" height="150" rx="10"/><text x="601" y="58">promedio(a, b)</text>
+<text class="mn" x="601" y="96">a = 7, b = 10</text><text class="mn" x="601" y="128">r = (a + b) / 2.0</text><text class="mn" x="601" y="160">return r</text></g>
+${ar('M300 112H458','a4')}${lb(380,100,'manda 7 y 10')}
+${ar('M458 150H300','a4')}${lb(380,172,'regresa 8.50')}</svg>`;
+
+const fcStruct=()=>`<svg class="fc" viewBox="0 0 760 200" role="img" aria-label="Un struct es una ficha con campos">
+<g><rect class="sh" x="24" y="20" width="250" height="160" rx="10"/><text x="149" y="46">struct alumno (el molde)</text>
+<text class="mn" x="149" y="86">char nombre[30]</text><text class="mn" x="149" y="118">int edad</text><text class="mn" x="149" y="150">float promedio</text></g>
+${AH('a6')}${ar('M282 100H330','a6')}${lb(306,88,'se usa')}
+<g><rect class="io" x="340" y="20" width="400" height="160" rx="10"/><text x="540" y="46">grupo[3]: un renglón por alumno</text>
+<text class="mn" x="380" y="86">[0]</text><text class="mn" x="460" y="86">Ana</text><text class="mn" x="560" y="86">19</text><text class="mn" x="660" y="86">8.7</text>
+<text class="mn" x="380" y="118">[1]</text><text class="mn" x="460" y="118">Luis</text><text class="mn" x="560" y="118">20</text><text class="mn" x="660" y="118">7.9</text>
+<text class="mn" x="380" y="150">[2]</text><text class="mn" x="460" y="150">Sofia</text><text class="mn" x="560" y="150">18</text><text class="mn" x="660" y="150">9.4</text></g></svg>`;
+
+$('#heroFig').innerHTML=fcLoop('a0');
+$('#fc1').innerHTML=fcLine();
+$('#fc3').innerHTML=fcLoop();
+$('#fc4').innerHTML=fcCall();
+$('#fc6').innerHTML=fcStruct();
+
+/* bloque 1: división entera */
+const drawDiv=()=>{const a=parseInt($('#da').value,10),b=parseInt($('#db').value,10);
+ if(isNaN(a)||isNaN(b)){$('#dres').innerHTML='<div><span>Escribe dos enteros</span><strong>—</strong></div>';return}
+ if(b===0){$('#dres').innerHTML='<div><span>b = 0</span><strong class="r">No se divide entre 0</strong></div>';return}
+ $('#dres').innerHTML=[['a / b (int)',idiv(a,b)],['a % b (residuo)',imod(a,b)],['(float) a / b',f2(a/b)],['a / 2.0',f2(a/2)]].map(([x,y])=>`<div><span>${x}</span><strong>${y}</strong></div>`).join('')};
+['#da','#db'].forEach(s=>$(s).addEventListener('input',drawDiv));drawDiv();
+
+/* bloque 2: camino de la calificación */
+const drawCal=()=>{const c=+$('#cr').value;$('#cv').textContent=c;$('#fc2').innerHTML=fcChain(c);
+ const on=c<6?[4,5]:c<8?[4,6,7]:c<9?[4,6,8,9]:[4,6,8,10,11];
+ $$('#code2 .L').forEach(l=>l.classList.toggle('on',on.includes(+l.dataset.l)))};
+$('#cr').addEventListener('input',drawCal);drawCal();
+
+/* bloque 5: arreglo y matriz */
+const AV=[12,7,25,3,18,9];
+const drawArr=()=>{const i=+$('#ar').value;$('#av').textContent=i;
+ $('#arr').innerHTML=AV.map((v,k)=>`<div class="cell${k===i?' on':''}"><b>${v}</b><small>C: [${k}]</small><small>PSeInt: [${k+1}]</small></div>`).join('');
+ $('#arrtxt').innerHTML=`En C: <span class="b">a[${i}] = ${AV[i]}</span> · en PSeInt el mismo dato es <span class="r">a[${i+1}]</span><br>Tamaño 6 → en C el último es a[5]; en PSeInt, a[6]`};
+$('#ar').addEventListener('input',drawArr);drawArr();
+$('#mat').innerHTML=[[4,1,7],[2,9,5],[6,3,8]].map((r,f)=>r.map((v,c)=>`<div class="cell${f===c?' dg':''}"><b>${v}</b><small>[${f}][${c}]</small></div>`).join('')).join('');
+
+/* ---------- trazador paso a paso ---------- */
+const tracer=(el,src,mk,ctl)=>{let steps=[],k=0;
+ el.innerHTML=`${ctl||''}<div class="trg"><pre class="code">${codeHTML(src,false)}</pre><div><div class="vars"></div><div class="con"></div></div></div><p class="trn"></p><div class="ctl"><button class="tp">← Anterior</button><button class="pri tn">Siguiente →</button><button class="tz">Reiniciar</button><span class="mute tc"></span></div>`;
+ const draw=()=>{const s=steps[k],pv=k>0?steps[k-1]:null;
+  $$('.L',el).forEach(l=>l.classList.toggle('on',+l.dataset.l===s.l));
+  $('.vars',el).innerHTML=s.v.map(([fr,vs])=>`<div class="frame"><b>${esc(fr)}</b><br>${Object.entries(vs).map(([n,v])=>{const old=pv&&pv.v.find(x=>x[0]===fr);const ch=old?old[1][n]!==v:false;return`<span class="vv${ch?' ch':''}"><small>${esc(n)}</small><b>${esc(v)}</b></span>`}).join('')}</div>`).join('');
+  $('.con',el).textContent=s.o||' ';$('.trn',el).innerHTML=s.n;
+  $('.tp',el).disabled=k===0;$('.tn',el).disabled=k===steps.length-1;$('.tc',el).textContent=`Paso ${k+1} de ${steps.length}`};
+ const reset=()=>{steps=mk(el);k=0;draw()};
+ $('.tp',el).onclick=()=>{if(k>0){k--;draw()}};$('.tn',el).onclick=()=>{if(k<steps.length-1){k++;draw()}};$('.tz',el).onclick=reset;
+ el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){$('.tn',el).click()}else if(e.key==='ArrowLeft'){$('.tp',el).click()}});
+ reset();return{reset}};
+
+const t3=tracer($('#tr3'),SRC.b3c,el=>{const n=+$('.tn3',el).value,S=[];let o='';const V=(i,s)=>[['main',{n:String(n),i:String(i),suma:String(s)}]];
+ S.push({l:1,v:[['main',{n:'?',i:'?',suma:'0'}]],o,n:'Se crean las variables. <b>suma empieza en 0</b> porque es acumulador.'});
+ o='Hasta que numero? ';S.push({l:2,v:[['main',{n:'?',i:'?',suma:'0'}]],o,n:'Se muestra la pregunta.'});
+ o+=n+'\n';S.push({l:3,v:V('?',0),o,n:`El usuario teclea ${n}; scanf lo guarda en n.`});
+ let s=0,i=1;S.push({l:4,v:V(i,s),o,n:`Empieza el for: i = 1. ¿1 &lt;= ${n}? <b>Sí</b>, entra al ciclo.`});
+ while(i<=n){s+=i;S.push({l:5,v:V(i,s),o,n:`suma = ${s-i} + ${i} = <b>${s}</b>`});i++;
+  S.push({l:4,v:V(i,s),o,n:`i++ → i = ${i}. ¿${i} &lt;= ${n}? ${i<=n?'<b>Sí</b>, otra vuelta.':'<b>No</b>, se sale del ciclo.'}`})}
+ o+=`Suma: ${s}\n`;S.push({l:7,v:V(i,s),o,n:`Se imprime la suma. Dio ${n} vueltas y suma = ${s}.`});return S},
+ '<div class="ctl"><label>n = <select class="tn3"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label></div>');
+$('#tr3 .tn3').addEventListener('change',()=>t3.reset());
+
+tracer($('#tr4'),SRC.b4c,()=>{const M=(x,y,p)=>['main',{x,y,p}],P=(r)=>['promedio(a, b)',{a:'7',b:'10',r}];
+ return[
+ {l:5,v:[M('?','?','?')],o:'',n:'El programa siempre empieza en <b>main</b>. El prototipo de la línea 3 solo avisó que promedio existe.'},
+ {l:6,v:[M('7','10','?')],o:'',n:'Se crean x y y dentro de main.'},
+ {l:7,v:[M('7','10','?')],o:'',n:'Se llama a promedio(x, y): los <b>valores</b> 7 y 10 viajan a la función.'},
+ {l:12,v:[M('7','10','?'),P('?')],o:'',n:'Se crea una caja nueva: <b>a = 7, b = 10</b>. Son copias; main sigue con sus variables.'},
+ {l:13,v:[M('7','10','?'),P('8.50')],o:'',n:'(7 + 10) / 2.0 = 8.50. Se divide entre <b>2.0</b> para no perder el decimal.'},
+ {l:14,v:[M('7','10','?'),P('8.50')],o:'',n:'return r: la función entrega 8.50 a quien la llamó y su caja desaparece.'},
+ {l:7,v:[M('7','10','8.50')],o:'',n:'De vuelta en main: p recibe 8.50.'},
+ {l:8,v:[M('7','10','8.50')],o:'Promedio: 8.50\n',n:'Se imprime con 2 decimales.'},
+ {l:9,v:[M('7','10','8.50')],o:'Promedio: 8.50\n',n:'return 0: el programa termina bien.'}]});
+
+/* ---------- tipos de casilla ---------- */
+const N=(l,a,tol)=>({k:'n',l,a,tol:tol??0.0001});
+const D=(l,a)=>({k:'n',l,a:+f2(a),tol:0.011,show:f2(a)});
+const T=(l,a,test,w)=>({k:'t',l,a,test:test||(v=>ns(v)===ns(a)),w});
+const ANY=(l,alts,w)=>({k:'t',l,a:alts[0],test:v=>alts.some(x=>ns(v)===ns(x)),w});
+const num=v=>{const s=String(v??'').trim().replace(',','.');if(!/^[-+]?\d*\.?\d+$/.test(s))return NaN;return parseFloat(s)};
+const check=(f,v)=>f.k==='n'?Math.abs(num(v)-f.a)<=f.tol:!!f.test(String(v??''));
+const shown=f=>f.show??f.a;
+
+/* ---------- generadores: bloque 1 ---------- */
+const B1=[
+ ()=>{const b=R(2,9);let a=R(7,60);if(a%b===0)a++;const q=idiv(a,b),r=imod(a,b);
+  return{txt:'Este programa divide dos enteros.',code:`int a = ${a}, b = ${b};\nprintf("%d\\n", a / b);\nprintf("%d\\n", a % b);\nprintf("%.2f\\n", (float)a / b);`,ask:'¿Qué imprime cada línea?',
+  f:[N('Línea 2 (a / b)',q),N('Línea 3 (a % b)',r),D('Línea 4 ((float) a / b)',a/b)],
+  exp:`Entre enteros, ${a} / ${b} corta los decimales: <b>${q}</b>. El residuo: ${b} × ${q} = ${b*q} y ${a} − ${b*q} = <b>${r}</b>. Con (float) ya no se corta: <b>${f2(a/b)}</b>.`}},
+ ()=>{const x0=R(2,15),y0=R(2,15),T3=[
+  {c:['x = x + y;','y = x - y;','x = x - y;'],f:(x,y)=>{x=x+y;y=x-y;x=x-y;return[x,y]},e:'Es el truco para intercambiar sin variable extra.'},
+  {c:['x = x * 2;','y = y + x;','x = y - 1;'],f:(x,y)=>{x=x*2;y=y+x;x=y-1;return[x,y]},e:'Cada línea usa el valor que la variable tiene en ese momento.'},
+  {c:['y = x % 3 + y;','x = x / 2;','y = y * x;'],f:(x,y)=>{y=imod(x,3)+y;x=idiv(x,2);y=y*x;return[x,y]},e:'x / 2 con enteros corta el decimal.'}],t=pick(T3),[x,y]=t.f(x0,y0);
+  return{txt:'Haz la prueba de escritorio de estas asignaciones.',code:`int x = ${x0}, y = ${y0};\n${t.c.join('\n')}\nprintf("%d %d\\n", x, y);`,ask:'¿Cuánto valen x y y al final?',
+  f:[N('x',x),N('y',y)],exp:`Ve línea por línea anotando los valores en una tabla. Empiezas con x = ${x0}, y = ${y0} y terminas con x = <b>${x}</b>, y = <b>${y}</b>. ${t.e}`}},
+ ()=>{const P=[['un entero (int)','%d'],['un decimal (float)','%f'],['un float con 2 decimales','%.2f'],['un caracter (char)','%c'],['una cadena (texto)','%s'],['un float con 1 decimal','%.1f']],s=shuffle(P).slice(0,3);
+  return{txt:'Cada tipo de dato tiene su formato en printf y scanf.',ask:'Escribe el formato que usarías para mostrar:',
+  f:s.map(p=>T(p[0],p[1])),exp:'Formatos: <code>%d</code> int, <code>%f</code> float (<code>%.2f</code> con 2 decimales), <code>%c</code> char, <code>%s</code> cadena.'}},
+ ()=>{const P=[['scanf (leer)',['Leer']],['printf (mostrar)',['Escribir']],['El = para asignar',['<-']],['El operador % (residuo)',['MOD']],['El tipo int',['Entero']],['El tipo float',['Real']],['Una cadena char s[30]',['Cadena','Caracter']]],s=shuffle(P).slice(0,3);
+  return{txt:'Pasa de C a PSeInt.',ask:'¿Cómo se escribe en PSeInt?',f:s.map(p=>ANY(p[0],p[1])),
+  exp:'Equivalencias: scanf → <b>Leer</b>, printf → <b>Escribir</b>, = → <b>&lt;-</b>, % → <b>MOD</b>, int → <b>Entero</b>, float → <b>Real</b>, cadena → <b>Cadena</b> (o Caracter).'}},
+ ()=>{const a=R(1,9),b=R(2,6),c=R(2,6),d=R(5,30),e=R(2,7),r1=a+b*c-idiv(d,e),g=R(3,9),r2=imod((a+b)*c,g);
+  return{txt:'C respeta la jerarquía: primero paréntesis, luego * / %, al final + −. Todos son int.',code:`int r1 = ${a} + ${b} * ${c} - ${d} / ${e};\nint r2 = (${a} + ${b}) * ${c} % ${g};`,ask:'¿Cuánto valen r1 y r2?',
+  f:[N('r1',r1),N('r2',r2)],exp:`r1: primero ${b} × ${c} = ${b*c} y ${d} / ${e} = ${idiv(d,e)} (entero). Luego ${a} + ${b*c} − ${idiv(d,e)} = <b>${r1}</b>. r2: (${a+b}) × ${c} = ${(a+b)*c}; ${(a+b)*c} % ${g} = <b>${r2}</b> (* y % van de izquierda a derecha).`}},
+ ()=>{let a=R(5,10),b=R(5,10),c=R(5,10);if((a+b+c)%3===0)c++;const s=a+b+c;
+  return{txt:'Promedio de tres calificaciones enteras.',code:`int a = ${a}, b = ${b}, c = ${c};\nint p1 = (a + b + c) / 3;\nfloat p2 = (a + b + c) / 3.0;\nprintf("%d %.2f\\n", p1, p2);`,ask:'¿Qué valores imprime?',
+  f:[N('p1',idiv(s,3)),D('p2',s/3)],exp:`La suma es ${s}. ${s} / 3 entre enteros = <b>${idiv(s,3)}</b> (se corta). Con 3.0 la división es decimal: <b>${f2(s/3)}</b>. Por eso el promedio se divide entre 3.0.`}}
+];
+
+/* ---------- bloque 2 ---------- */
+const ERR=(txt,code,ln,exp)=>({txt,code,ln:true,ask:'¿En qué línea está el error?',f:[N('Número de línea',ln)],exp});
+const B2=[
+ ()=>{const TH=[{v:'temp',w:['Frio','Templado','Calor'],a:R(10,16),b:R(22,28)},{v:'edad',w:['Nino','Adolescente','Adulto'],a:12,b:17},{v:'vel',w:['Lento','Normal','Rapido'],a:R(30,50),b:R(80,110)}],t=pick(TH);
+  const out=x=>x<t.a?t.w[0]:x<=t.b?t.w[1]:t.w[2];const v1=pick([t.a,t.b,t.a-R(1,5)]),v2=pick([t.b+R(1,5),t.a+R(1,3),t.b]);
+  return{txt:'Fíjate en los signos: uno es &lt; y el otro &lt;=.',code:`if (${t.v} < ${t.a}) {\n    printf("${t.w[0]}");\n} else if (${t.v} <= ${t.b}) {\n    printf("${t.w[1]}");\n} else {\n    printf("${t.w[2]}");\n}`,ask:'¿Qué imprime con cada valor?',
+  f:[T(`Si ${t.v} = ${v1}`,out(v1)),T(`Si ${t.v} = ${v2}`,out(v2))],exp:`Con ${v1}: ¿${v1} &lt; ${t.a}? ${v1<t.a?'sí':'no'}${v1<t.a?'':`; ¿${v1} &lt;= ${t.b}? ${v1<=t.b?'sí':'no'}`} → <b>${out(v1)}</b>. Con ${v2}: ¿${v2} &lt; ${t.a}? ${v2<t.a?'sí':'no'}${v2<t.a?'':`; ¿${v2} &lt;= ${t.b}? ${v2<=t.b?'sí':'no'}`} → <b>${out(v2)}</b>. Los bordes son lo que más se equivoca.`}},
+ ()=>{const a=R(0,9),b=R(0,9),c=R(0,5),E=[['a > b && c != 0',(a>b&&c!==0)],['a == b || c > a',(a===b||c>a)],['!(a < c) && b >= 2',(!(a<c)&&b>=2)],['a % 2 == 0 || b % 2 == 0',(a%2===0||b%2===0)],['(a + b) > 10 && !(c == 0)',((a+b)>10&&c!==0)],['a >= c || b < c',(a>=c||b<c)]],s=shuffle(E).slice(0,3);
+  return{txt:`int a = ${a}, b = ${b}, c = ${c};`,ask:'En C, verdadero vale 1 y falso 0. ¿Cuánto vale cada expresión?',f:s.map(e=>N(e[0],e[1]?1:0)),
+  exp:s.map(e=>`<code>${esc(e[0])}</code> → <b>${e[1]?1:0}</b>`).join(' · ')+'. Con && las dos partes deben ser verdaderas; con || basta una; ! invierte.'}},
+ ()=>{const n=R(10,999);return{txt:`int n = ${n};`,ask:'Calcula:',f:[N('n % 2',n%2),N('n % 10',n%10),N('n / 10',idiv(n,10)),N('n % 2 == 0 (1 o 0)',n%2===0?1:0)],
+  exp:`n % 2 = ${n%2} (${n%2===0?'par':'impar'}). n % 10 = último dígito = ${n%10}. n / 10 quita el último dígito = ${idiv(n,10)}. Es par → ${n%2===0?1:0}.`}},
+ ()=>{const op=R(1,4),L=['A','B','C','D'],brk=L.map(()=>Math.random()<.5);brk[op-1]=Math.random()<.35;
+  let out='',i=op-1;for(;i<4;i++){out+=L[i];if(brk[i])break}if(i===4)out+='X';
+  const code=`switch (op) {\n${L.map((x,j)=>`    case ${j+1}:\n        printf("${x}");${brk[j]?'\n        break;':''}`).join('\n')}\n    default:\n        printf("X");\n}`;
+  return{txt:`int op = ${op};`,code,ask:'¿Qué imprime? Escribe las letras juntas.',f:[T('Salida',out)],
+  exp:`Entra en <code>case ${op}</code> y sigue hacia abajo hasta encontrar un <code>break</code> o el final del switch. Por eso imprime <b>${out}</b>.${out.length>1?' Cada case sin break “se cae” al siguiente.':''}`}},
+ ()=>pick([
+  ()=>ERR('El programa dice “Es cero” para cualquier número.','int n;\nscanf("%d", &n);\nif (n = 0) {\n    printf("Es cero\\n");\n} else {\n    printf("No es cero\\n");\n}',3,'Línea 3: <code>n = 0</code> <b>asigna</b> 0 a n. Para comparar se usa <code>==</code>: <code>if (n == 0)</code>.'),
+  ()=>ERR('Siempre imprime “Positivo”, aunque el número sea negativo.','int n;\nscanf("%d", &n);\nif (n > 0); {\n    printf("Positivo\\n");\n}',3,'Línea 3: el <code>;</code> después de <code>if (n &gt; 0)</code> termina el if ahí. El bloque de abajo se ejecuta siempre.'),
+  ()=>ERR('El programa truena al leer.','int edad;\nprintf("Edad: ");\nscanf("%d", edad);\nif (edad >= 18) {\n    printf("Mayor\\n");\n}',3,'Línea 3: a <code>scanf</code> le falta <code>&amp;</code>: <code>scanf("%d", &amp;edad);</code>'),
+  ()=>ERR('Dice “En rango” aunque x sea 50.','int x;\nscanf("%d", &x);\nif (10 < x < 20) {\n    printf("En rango\\n");\n}',3,'Línea 3: C evalúa <code>10 &lt; x</code> (da 1 o 0) y luego compara ese 1 o 0 con 20: siempre es verdadero. Se escribe <code>x &gt; 10 &amp;&amp; x &lt; 20</code>.')])(),
+ ()=>{const a=R(5,20),b=a+R(5,25),xs=Array.from({length:6},()=>R(a-8,b+8));const c1=xs.filter(x=>x>=a&&x<=b).length;
+  return{txt:`Valores de x: ${xs.join(', ')}`,ask:'¿Cuántos valores cumplen cada condición?',f:[N(`x >= ${a} && x <= ${b}`,c1),N(`x < ${a} || x > ${b}`,6-c1)],
+  exp:`Dentro del rango [${a}, ${b}] (incluye bordes): ${xs.filter(x=>x>=a&&x<=b).join(', ')||'ninguno'} → <b>${c1}</b>. La segunda condición es justo lo contrario: <b>${6-c1}</b>.`}}
+];
+
+/* ---------- bloque 3 ---------- */
+const B3=[
+ ()=>{const a=R(0,5),s=R(2,4),b=a+s*R(3,7)+R(0,s-1);let i=a,su=0,v=0;for(;i<=b;i+=s){su+=i;v++}
+  return{txt:'Ciclo for con paso distinto de 1.',code:`int i, suma = 0;\nfor (i = ${a}; i <= ${b}; i += ${s}) {\n    suma = suma + i;\n}\nprintf("%d %d\\n", suma, i);`,ask:'Contesta:',
+  f:[N('¿Cuántas vueltas da?',v),N('suma final',su),N('Valor de i al salir',i)],
+  exp:`i toma los valores ${Array.from({length:v},(_,k)=>a+k*s).join(', ')} → ${v} vueltas, suma = <b>${su}</b>. Al final i vale ${i}, el primer valor que ya no cumple i &lt;= ${b}.`}},
+ ()=>{const xs=Array.from({length:R(4,7)},()=>{let x=R(-9,20);return x===0?5:x});let c=0,s=0,p=0;xs.forEach(x=>{c++;s+=x;if(x>0)p++});
+  return{txt:`El usuario teclea: ${xs.join(', ')}, 0`,code:`int n, cont = 0, suma = 0, pos = 0;\nscanf("%d", &n);\nwhile (n != 0) {\n    cont++;\n    suma = suma + n;\n    if (n > 0) pos++;\n    scanf("%d", &n);\n}`,ask:'¿Cuánto valen al final?',
+  f:[N('cont',c),N('suma',s),N('pos',p)],exp:`El 0 es el centinela: detiene el ciclo y no se cuenta. Se leyeron ${c} números, suma ${xs.join(' + ').replace(/\+ -/g,'− ')} = <b>${s}</b>, positivos: ${p}.`}},
+ ()=>{const n0=R(100,99999);let n=n0,c=0,s=0;while(n>0){s+=n%10;c++;n=Math.floor(n/10)}
+  return{txt:'Este ciclo separa un número en dígitos.',code:`int n = ${n0}, c = 0, s = 0;\nwhile (n > 0) {\n    s = s + n % 10;\n    c++;\n    n = n / 10;\n}`,ask:'¿Cuánto valen c y s al final?',
+  f:[N('c (cuántos dígitos)',c),N('s (suma de dígitos)',s),N('n al final',0)],exp:`n % 10 saca el último dígito y n / 10 lo quita. Dígitos: ${String(n0).split('').join(', ')} → c = <b>${c}</b>, s = <b>${s}</b>. Termina cuando n llega a 0.`}},
+ ()=>{const f=R(3,6),v=pick(['tri','rect','inv']),c=R(2,5);let tot,lst,cond;
+  if(v==='tri'){tot=f*(f+1)/2;lst=f;cond='j <= i'}else if(v==='rect'){tot=f*c;lst=c;cond=`j <= ${c}`}else{tot=f*(f+1)/2;lst=1;cond=`j <= ${f} - i + 1`}
+  return{txt:'Ciclos anidados: el de adentro da todas sus vueltas por cada vuelta del de afuera.',code:`for (i = 1; i <= ${f}; i++) {\n    for (j = 1; ${cond}; j++) {\n        printf("*");\n    }\n    printf("\\n");\n}`,ask:'Contesta:',
+  f:[N('Renglones que imprime',f),N('Total de asteriscos',tot),N('Asteriscos en el último renglón',lst)],
+  exp:v==='rect'?`Cada uno de los ${f} renglones lleva ${c} asteriscos: ${f} × ${c} = <b>${tot}</b>.`:v==='tri'?`El renglón i lleva i asteriscos: 1 + 2 + … + ${f} = <b>${tot}</b>. El último lleva ${f}.`:`El renglón i lleva ${f} − i + 1 asteriscos: ${f} + … + 1 = <b>${tot}</b>. El último lleva 1.`}},
+ ()=>{const x0=Math.random()<.25?R(-3,0):R(5,30),k=R(3,8);let x=x0,c=0;do{x-=k;c++}while(x>0);
+  return{txt:'do-while revisa la condición al final.',code:`int x = ${x0}, c = 0;\ndo {\n    x = x - ${k};\n    c++;\n} while (x > 0);\nprintf("%d %d\\n", c, x);`,ask:'¿Qué imprime?',
+  f:[N('c',c),N('x',x)],exp:x0<=0?`Aunque x ya empieza en ${x0} (no es &gt; 0), un do-while <b>siempre da al menos una vuelta</b>: c = 1, x = ${x}.`:`Restas ${k} hasta que x deja de ser mayor que 0: ${Array.from({length:c},(_,i)=>x0-k*(i+1)).join(', ')}. Son <b>${c}</b> vueltas y x termina en <b>${x}</b>.`}},
+ ()=>{const a=R(15,40),s=R(2,5),b=R(0,8);const vs=[];for(let i=a;i>=b;i-=s)vs.push(i);
+  return{txt:'Ciclo que cuenta hacia atrás.',code:`for (i = ${a}; i >= ${b}; i -= ${s}) {\n    printf("%d ", i);\n}`,ask:'Contesta:',f:[N('¿Cuántos números imprime?',vs.length),N('Último número impreso',vs[vs.length-1])],
+  exp:`Imprime ${vs.join(', ')}: son <b>${vs.length}</b> y el último es <b>${vs[vs.length-1]}</b>. El siguiente, ${vs[vs.length-1]-s}, ya no cumple i &gt;= ${b}.`}},
+ ()=>pick([
+  ()=>ERR('Debería imprimir 55, pero imprime un número raro.','int i, suma;\nfor (i = 1; i <= 10; i++) {\n    suma = suma + i;\n}\nprintf("%d\\n", suma);',1,'Línea 1: <code>suma</code> no tiene valor inicial, así que tiene basura. Un acumulador debe empezar en 0: <code>int i, suma = 0;</code>'),
+  ()=>ERR('El programa nunca termina.','int i;\nfor (i = 1; i <= 10; i--) {\n    printf("%d\\n", i);\n}',2,'Línea 2: <code>i--</code> hace que i baje (1, 0, −1…) y nunca llega a pasar de 10. Debe ser <code>i++</code>.'),
+  ()=>ERR('Solo imprime un número, el 11.','int i;\nfor (i = 1; i <= 10; i++);\n{\n    printf("%d\\n", i);\n}',2,'Línea 2: el <code>;</code> al final del <code>for</code> hace que el ciclo esté vacío. El printf corre una sola vez, cuando i ya vale 11.'),
+  ()=>ERR('Siempre dice que hay 1 par, aunque haya más.','int i, n, pares;\nfor (i = 1; i <= 5; i++) {\n    pares = 0;\n    scanf("%d", &n);\n    if (n % 2 == 0) pares++;\n}\nprintf("%d\\n", pares);',3,'Línea 3: <code>pares = 0</code> está dentro del ciclo, así que se reinicia cada vuelta. Va antes del for.')])()
+];
+
+/* ---------- bloque 4 ---------- */
+const B4=[
+ ()=>{const a=R(2,5),b=R(-5,6),c=R(1,6),f=x=>x*a+b,bs=b<0?`- ${-b}`:`+ ${b}`;
+  return{txt:'Una función que regresa un entero.',code:`int f(int x) {\n    return x * ${a} ${bs};\n}\n\nint main() {\n    printf("%d %d\\n", f(${c}), f(f(${c})));\n    return 0;\n}`,ask:'¿Qué imprime?',
+  f:[N(`f(${c})`,f(c)),N(`f(f(${c}))`,f(f(c)))],exp:`f(${c}) = ${c} × ${a} ${bs} = <b>${f(c)}</b>. Para f(f(${c})) primero se resuelve la de adentro: f(${f(c)}) = ${f(c)} × ${a} ${bs} = <b>${f(f(c))}</b>.`}},
+ ()=>{const p=R(1,20),q=R(1,20),a=R(2,9),b=R(2,9);
+  return{txt:'Un parámetro por valor y otro por referencia.',code:`void cambia(int x, int *y) {\n    x = x + ${a};\n    *y = *y + ${b};\n}\n\nint main() {\n    int p = ${p}, q = ${q};\n    cambia(p, &q);\n    printf("%d %d\\n", p, q);\n    return 0;\n}`,ask:'¿Qué imprime?',
+  f:[N('p',p),N('q',q+b)],exp:`p se pasó <b>por valor</b>: la función cambió una copia, así que p sigue en <b>${p}</b>. q se pasó <b>por referencia</b> (&amp;q): *y modifica la q original → ${q} + ${b} = <b>${q+b}</b>.`}},
+ ()=>{const p=R(-10,30),q=R(-10,30),r=R(-10,30),mx=pick([true,false]),nm=mx?'mayor':'menor',fn=mx?Math.max:Math.min,sg=mx?'>':'<';
+  return{txt:`Una función con if que regresa el ${nm} de dos.`,code:`int ${nm}(int a, int b) {\n    if (a ${sg} b) {\n        return a;\n    }\n    return b;\n}\n// en main:\nprintf("%d\\n", ${nm}(${nm}(${p}, ${q}), ${r}));`,ask:'¿Qué imprime?',
+  f:[N(`${nm}(${p}, ${q})`,fn(p,q)),N('Lo que imprime',fn(fn(p,q),r))],exp:`Primero la de adentro: ${nm}(${p}, ${q}) = ${fn(p,q)}. Luego ${nm}(${fn(p,q)}, ${r}) = <b>${fn(fn(p,q),r)}</b>. Así se saca el ${nm} de tres con una función de dos.`}},
+ ()=>{const P=[['recibe dos float y regresa su promedio','float',2],['recibe un entero y solo imprime su tabla de multiplicar','void',1],['recibe tres enteros y regresa el mayor','int',3],['no recibe nada y regresa un entero leído del teclado','int',0],['recibe el radio (float) y regresa el área del círculo','float',1],['recibe un arreglo de enteros y su tamaño, y regresa la suma','int',2]],s=shuffle(P).slice(0,2);
+  return{txt:'Piensa en el prototipo de cada función.',ask:'Para cada función escribe el tipo que regresa y cuántos parámetros recibe.',
+  f:s.flatMap((p,i)=>[T(`${i+1}) Una función que ${p[0]}: tipo de retorno`,p[1]),N(`${i+1}) Número de parámetros`,p[2])]),
+  exp:s.map((p,i)=>`${i+1}) <b>${p[1]}</b> con ${p[2]} parámetro${p[2]===1?'':'s'}`).join(' · ')+'. Si no regresa nada, el tipo es <code>void</code>.'}},
+ ()=>{const k=R(1,3),n=R(3,8);let t=0;for(let i=1;i<=n;i++)t+=i*k;
+  return{txt:'Una función con un ciclo adentro.',code:`int suma(int n) {\n    int t = 0, i;\n    for (i = 1; i <= n; i++) {\n        t = t + i * ${k};\n    }\n    return t;\n}\n// en main:\nprintf("%d\\n", suma(${n}));`,ask:'¿Qué imprime?',f:[N(`suma(${n})`,t)],
+  exp:`t = ${Array.from({length:n},(_,i)=>`${i+1}×${k}`).join(' + ')} = <b>${t}</b>. La variable t es <b>local</b>: nace en 0 cada vez que llamas a la función.`}},
+ ()=>pick([
+  ()=>ERR('El compilador avisa que la función no regresa nada.','int doble(int x) {\n    int r = x * 2;\n}\n\nint main() {\n    printf("%d\\n", doble(4));\n    return 0;\n}',3,'Línea 3: falta <code>return r;</code> antes de cerrar la llave. Una función <code>int</code> debe regresar un valor.'),
+  ()=>ERR('Imprime 5 en vez de 6.','void sumaUno(int *n) {\n    *n = *n + 1;\n}\n\nint main() {\n    int x = 5;\n    sumaUno(x);\n    printf("%d\\n", x);\n    return 0;\n}',7,'Línea 7: la función espera una dirección (<code>int *n</code>). Se llama con <code>sumaUno(&amp;x);</code>'),
+  ()=>ERR('No compila.','int suma(int a, b) {\n    return a + b;\n}\n\nint main() {\n    printf("%d\\n", suma(2, 3));\n    return 0;\n}',1,'Línea 1: cada parámetro lleva su tipo: <code>int suma(int a, int b)</code>.'),
+  ()=>ERR('Siempre imprime 7.00 en vez de 7.50.','float promedio(int a, int b) {\n    return (a + b) / 2;\n}\n\nint main() {\n    printf("%.2f\\n", promedio(7, 8));\n    return 0;\n}',2,'Línea 2: <code>(a + b) / 2</code> divide enteros y corta el decimal antes de regresar. Debe ser <code>/ 2.0</code>.')])()
+];
+
+/* ---------- bloque 5 ---------- */
+const arrTxt=a=>`{${a.join(', ')}}`;
+const B5=[
+ ()=>{const n=R(5,7),a=Array.from({length:n},()=>R(-5,30)),k=R(0,n-1),s=a.reduce((x,y)=>x+y,0);
+  return{txt:`int a[${n}] = ${arrTxt(a)};`,ask:'Contesta:',f:[N(`a[${k}]`,a[k]),N('Último índice válido',n-1),N('Suma de todos',s)],
+  exp:`Los índices van de 0 a ${n-1}. a[${k}] es el ${k+1}º número: <b>${a[k]}</b>. Último índice = tamaño − 1 = <b>${n-1}</b>. Suma = <b>${s}</b>.`}},
+ ()=>{const n=6,a=Array.from({length:n},()=>R(1,40)),k=R(10,30);let mx=a[0],p=0;a.forEach((v,i)=>{if(v>mx){mx=v;p=i}});const g=a.filter(v=>v>k).length;
+  return{txt:'Recorrido para encontrar el mayor y su posición.',code:`int a[6] = ${arrTxt(a)};\nint i, mayor = a[0], pos = 0, cuenta = 0;\nfor (i = 0; i < 6; i++) {\n    if (a[i] > mayor) {\n        mayor = a[i];\n        pos = i;\n    }\n    if (a[i] > ${k}) cuenta++;\n}`,ask:'¿Cuánto valen al final?',
+  f:[N('mayor',mx),N('pos',p),N('cuenta',g)],exp:`El mayor es <b>${mx}</b> y está en el índice <b>${p}</b> (en C se cuenta desde 0). Mayores que ${k}: ${a.filter(v=>v>k).join(', ')||'ninguno'} → ${g}.${a.filter(v=>v===mx).length>1?' Si el mayor se repite, se queda la primera posición porque usa &gt; y no &gt;=.':''}`}},
+ ()=>{const n=R(5,8),m=R(2,5),c=R(-3,4),v=pick([0,1]);const a=[];for(let i=0;i<n;i++)a.push(v===0?i*m+c:(i===0?c:a[i-1]+i));const k=R(1,n-2);
+  const code=v===0?`int a[${n}], i;\nfor (i = 0; i < ${n}; i++) {\n    a[i] = i * ${m} ${c<0?'- '+(-c):'+ '+c};\n}`:`int a[${n}], i;\na[0] = ${c};\nfor (i = 1; i < ${n}; i++) {\n    a[i] = a[i - 1] + i;\n}`;
+  return{txt:'Llenado de un arreglo con un ciclo.',code,ask:'¿Qué valor queda en cada casilla?',f:[N('a[0]',a[0]),N(`a[${k}]`,a[k]),N(`a[${n-1}]`,a[n-1])],
+  exp:`El arreglo queda ${arrTxt(a)}. ${v===0?`Cada casilla vale i × ${m} ${c<0?'− '+(-c):'+ '+c}.`:'Cada casilla es la anterior más su índice.'}`}},
+ ()=>{const W=['programa','arreglo','funcion','variable','ciclo','teclado','pantalla','memoria','compilar','decimal'],w=pick(W),k=R(0,w.length-1),vc=[...w].filter(c=>'aeiou'.includes(c)).length;
+  return{txt:`char s[] = "${w}";`,ask:'Contesta:',f:[N('strlen(s)',w.length),T(`s[${k}] (una letra)`,w[k]),N('Vocales',vc),N('Tamaño mínimo del arreglo (con \\0)',w.length+1)],
+  exp:`"${w}" tiene ${w.length} letras. s[${k}] = '<b>${w[k]}</b>' (la primera es s[0]). Vocales: ${vc}. El arreglo necesita ${w.length+1} casillas por el <code>'\\0'</code> del final.`}},
+ ()=>{const m=[0,1,2].map(()=>[0,1,2].map(()=>R(0,9))),f=R(0,2),c=R(0,2),dg=m[0][0]+m[1][1]+m[2][2],rf=R(0,2),sf=m[rf].reduce((x,y)=>x+y,0);
+  return{txt:'Matriz de 3 × 3.',code:`int m[3][3] = {{${m[0].join(', ')}},\n               {${m[1].join(', ')}},\n               {${m[2].join(', ')}}};`,ask:'Contesta:',
+  f:[N(`m[${f}][${c}]`,m[f][c]),N('Suma de la diagonal principal',dg),N(`Suma de la fila ${rf}`,sf)],
+  exp:`m[${f}][${c}]: fila ${f}, columna ${c} → <b>${m[f][c]}</b>. Diagonal: ${m[0][0]} + ${m[1][1]} + ${m[2][2]} = <b>${dg}</b>. Fila ${rf}: ${m[rf].join(' + ')} = <b>${sf}</b>.`}},
+ ()=>{const n=R(5,10),k=R(0,n-1);return{txt:`En C: int a[${n}]; En PSeInt (como en el curso): Dimension a[${n}], con el primer índice en 1.`,ask:'Convierte los índices:',
+  f:[N(`a[${k}] de C es a[?] en PSeInt`,k+1),N('Último índice en PSeInt',n),N('Último índice en C',n-1)],
+  exp:`En PSeInt todo se recorre uno más: a[${k}] en C = a[<b>${k+1}</b>] en PSeInt. Último: <b>${n}</b> en PSeInt y <b>${n-1}</b> en C.`}},
+ ()=>pick([
+  ()=>ERR('A veces truena o suma un número de más.','int a[5] = {3, 8, 1, 6, 2};\nint i, suma = 0;\nfor (i = 0; i <= 5; i++) {\n    suma = suma + a[i];\n}',3,'Línea 3: con <code>i &lt;= 5</code> se lee a[5], que no existe (los índices van de 0 a 4). Debe ser <code>i &lt; 5</code>.'),
+  ()=>ERR('Nunca dice “Bienvenido” aunque escribas admin.','char usuario[20];\nscanf("%s", usuario);\nif (usuario == "admin") {\n    printf("Bienvenido\\n");\n}',3,'Línea 3: las cadenas no se comparan con <code>==</code>. Se usa <code>strcmp(usuario, "admin") == 0</code> (con string.h).'),
+  ()=>ERR('No compila.','int a[3];\na = {4, 8, 15};\nprintf("%d\\n", a[0]);',2,'Línea 2: las llaves solo se usan al declarar: <code>int a[3] = {4, 8, 15};</code>. Después se asigna casilla por casilla.'),
+  ()=>ERR('El mayor sale 0 aunque todos los números son negativos.','int a[4] = {-7, -2, -9, -4};\nint i, mayor = 0;\nfor (i = 0; i < 4; i++) {\n    if (a[i] > mayor) mayor = a[i];\n}',2,'Línea 2: <code>mayor</code> debe empezar con <code>a[0]</code>, no con 0. Ningún negativo es mayor que 0.')])()
+];
+
+/* ---------- bloque 6 ---------- */
+const PRODS=['Lapiz','Cuaderno','Borrador','Regla','Pluma','Tijeras','Marcador','Folder'];
+const B6=[
+ ()=>{const c=[R(5,10),R(5,10),R(5,10)],nm=pick(['Ana','Luis','Sofia','Diego','Maria']),p=(c[0]+c[1]+c[2])/3,fl=pick(['c1','c2','c3']);
+  return{txt:'Un struct con nombre y tres calificaciones.',code:`struct alumno {\n    char nombre[20];\n    float c1, c2, c3;\n};\n\nstruct alumno x = {"${nm}", ${c[0]}, ${c[1]}, ${c[2]}};\nprintf("%.2f\\n", (x.c1 + x.c2 + x.c3) / 3);`,ask:'Contesta:',
+  f:[D('Lo que imprime',p),T(`¿Cómo escribes el campo ${fl} de x?`,`x.${fl}`,null,true)],exp:`(${c.join(' + ')}) / 3 = ${c[0]+c[1]+c[2]} / 3 = <b>${f2(p)}</b> (son float, no se corta). A un campo se entra con punto: <code>x.${fl}</code>.`}},
+ ()=>{const ps=shuffle(PRODS).slice(0,4).map(n=>({n,c:R(1,12),p:R(5,90)})),tot=ps.reduce((s,x)=>s+x.c*x.p,0),k=R(4,6);let mx=0;ps.forEach((x,i)=>{if(x.p>ps[mx].p)mx=i});const lo=ps.filter(x=>x.c<k).length;
+  return{txt:'Inventario con un arreglo de structs.',code:`struct producto {\n    char nombre[20];\n    int cantidad;\n    int precio;\n};\nstruct producto p[4] = {\n${ps.map(x=>`    {"${x.n}", ${x.c}, ${x.p}}`).join(',\n')}\n};\nint i, total = 0;\nfor (i = 0; i < 4; i++) {\n    total = total + p[i].cantidad * p[i].precio;\n}`,ask:'Contesta:',
+  f:[N('total',tot),N('Índice del producto más caro',mx),N(`Productos con cantidad < ${k}`,lo)],
+  exp:`total = ${ps.map(x=>`${x.c}×${x.p}`).join(' + ')} = <b>${tot}</b>. El más caro es ${ps[mx].n} (${ps[mx].p}) en el índice <b>${mx}</b>. Con cantidad menor que ${k}: ${ps.filter(x=>x.c<k).map(x=>x.n).join(', ')||'ninguno'}.`}},
+ ()=>{const k=R(0,4),fd=pick(['edad','precio','nombre','promedio']);
+  return{txt:'Sintaxis de structs. Tienes un arreglo <code>p</code> de structs.',ask:'Escribe en C:',
+  f:[T(`El campo ${fd} del elemento en la posición ${k}`,`p[${k}].${fd}`,null,true),T('La palabra para definir un registro','struct'),T('El operador para entrar a un campo con puntero',`->`)],
+  exp:`Primero el índice y luego el campo: <code>p[${k}].${fd}</code>. Los registros se definen con <code>struct</code>. Con puntero se usa <code>-&gt;</code> (q-&gt;x es lo mismo que (*q).x).`}},
+ ()=>{const X=R(1,20),Y=R(1,20),a=R(2,9);
+  return{txt:'Pasar un struct por valor y por referencia.',code:`struct punto { int x, y; };\n\nvoid mueve(struct punto q) {\n    q.x = q.x + ${a};\n}\nvoid mueve2(struct punto *q) {\n    q->x = q->x + ${a};\n}\n\nint main() {\n    struct punto p = {${X}, ${Y}};\n    mueve(p);\n    printf("%d\\n", p.x);\n    mueve2(&p);\n    printf("%d\\n", p.x);\n    return 0;\n}`,ask:'¿Qué imprime cada printf?',
+  f:[N('Primer printf',X),N('Segundo printf',X+a)],exp:`mueve recibe una <b>copia</b>: p.x sigue en <b>${X}</b>. mueve2 recibe la dirección (&amp;p) y cambia la original: ${X} + ${a} = <b>${X+a}</b>.`}}
+];
+
+const GENS={b1:B1,b2:B2,b3:B3,b4:B4,b5:B5,b6:B6};
+GENS.final=[].concat(B1,B2,B3,B4,B5,B6);
+const MODS=[['b1','Bloque 1','① Entrada, proceso y salida'],['b2','Bloque 2','② Decisiones: if, else if y switch'],['b3','Bloque 3','③ Ciclos, contadores y acumuladores'],['b4','Bloque 4','④ Funciones y paso por referencia'],['b5','Bloque 5','⑤ Arreglos, cadenas y matrices'],['b6','Bloque 6','⑥ Estructuras (struct)'],['final','Examen final','Todo el semestre mezclado']];
+const MNAME=Object.fromEntries(MODS.map(m=>[m[0],m[1]+' · '+m[2]]));
+const NEXT={b1:'b2',b2:'b3',b3:'b4',b4:'b5',b5:'b6',b6:'final',final:'mapa'};
+
+/* ---------- práctica: generar, mostrar y calificar ---------- */
+const fieldHTML=(f,j)=>`<label class="fl${f.w?' wide':''}"><span>${esc(f.l)}</span><input data-j="${j}"${f.k==='n'?' inputmode="decimal"':''} autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
+const qHTML=(q,i)=>`<div class="q" data-i="${i}"><h4>Ejercicio ${i+1}</h4><p>${q.txt}</p>${q.code?`<pre class="code">${codeHTML(q.code,false)}</pre>`:''}${q.ask?`<p class="ask">${q.ask}</p>`:''}<div class="fields">${q.f.map(fieldHTML).join('')}</div><div class="exp"></div></div>`;
+
+const gen=(el,redo)=>{const m=el.dataset.m,G=GENS[m];let idx;
+ if(redo&&redo.length)idx=redo.slice(0,16);else{const c=+$('.cnt',el).value;idx=[];
+  if(m==='final'){const per=['b1','b2','b3','b4','b5','b6'];let off=0;const groups=per.map(b=>{const g=GENS[b].map((_,i)=>i+off);off+=GENS[b].length;return shuffle(g)});let r=0;while(idx.length<c){const g=groups[r%6];idx.push(g[Math.floor(r/6)%g.length]);r++}idx=shuffle(idx)}
+  else{const pool=G.map((_,i)=>i);while(idx.length<c)idx.push(...shuffle(pool));idx=idx.slice(0,c)}}
+ el._qs=idx.map(gi=>Object.assign({gi},G[gi]()));el._redo=null;
+ $('.qs',el).innerHTML=el._qs.map(qHTML).join('');
+ $('.bar',el).hidden=false;$('.grade',el).disabled=false;$('.info',el).textContent=`${el._qs.length} ejercicios · escribe tus respuestas y luego califica`;$('.out',el).innerHTML='';
+ toEl($('.qs',el))};
+
+const grade=el=>{const m=el.dataset.m,qs=el._qs;if(!qs||!qs.length)return;let okF=0,totF=0,perfect=0;const bad=[];
+ qs.forEach((q,i)=>{const box=$(`.q[data-i="${i}"]`,el);let good=0;q.your=[];q.wrong=[];
+  q.f.forEach((f,j)=>{const inp=$(`input[data-j="${j}"]`,box),v=inp?inp.value:'',c=check(f,v);q.your[j]=v;if(c)good++;else q.wrong.push(j);
+   if(inp){inp.classList.toggle('ok',c);inp.classList.toggle('bad',!c);const par=inp.parentElement;let h=par.querySelector('.fix');if(!c){if(!h){h=document.createElement('small');h.className='fix';par.appendChild(h)}h.textContent='→ '+shown(f)}else if(h)h.remove()}});
+  totF+=q.f.length;okF+=good;const pf=good===q.f.length;if(pf)perfect++;else bad.push(i);
+  box.classList.toggle('ok',pf);box.classList.toggle('bad',!pf);
+  $('.exp',box).innerHTML=pf?'<b class="okt">✓ Todo correcto.</b>':`<b class="r">Así se resuelve:</b> ${q.exp}`});
+ const cal=Math.round(okF/totF*100)/10,u=U();
+ if(u){const p=u.mods[m]||(u.mods[m]={best:0,last:0,tries:0});p.tries++;p.last=cal;p.best=Math.max(p.best,cal);
+  bad.forEach(i=>{const q=qs[i];u.errs.unshift({m,t:Date.now(),txt:q.txt,code:q.code||'',ask:q.ask||'',items:q.wrong.map(j=>({l:q.f[j].l,y:q.your[j],a:String(shown(q.f[j]))})),exp:q.exp})});
+  u.errs=u.errs.slice(0,60);save();setBest(m)}
+ el._redo=bad.flatMap(i=>[qs[i].gi,qs[i].gi]);
+ const msg=cal>=9?'¡Excelente! Dominas este bloque.':cal>=8?'¡Bloque completado! Revisa los detalles que fallaste.':cal>=6?'Vas bien. Lee cómo se resuelve cada error y haz otra ronda.':'Vuelve a leer la explicación de arriba y practica otra ronda.',nx=NEXT[m];
+ $('.out',el).innerHTML=`<div class="score"><span class="big ${cal>=8?'okt':'r'}">${cal.toFixed(1)}</span><div><b>${okF} de ${totF} respuestas correctas</b> · ${perfect} de ${qs.length} ejercicios perfectos<br><span class="mute">${msg}</span></div></div>
+ ${bad.length?`<h4>Repaso de tus errores</h4><p class="mute">En cada ejercicio marcado en rojo ves la respuesta correcta junto a tu casilla y cómo se resuelve. Fallaste en:</p><ul>${bad.map(i=>`<li>Ejercicio ${i+1}: ${qs[i].wrong.map(j=>esc(qs[i].f[j].l)).join(', ')}</li>`).join('')}</ul><p class="mute">Estos errores también quedan guardados en “Mis errores”.</p>`:''}
+ <div class="acts">${bad.length?'<button class="pri redo">Practicar lo que fallé</button>':''}<button class="again">Otra ronda nueva</button><button data-go="${nx}">${nx==='mapa'?'Volver al mapa':'Siguiente bloque →'}</button></div>`;
+ $('.grade',el).disabled=true;$('.info',el).textContent='Ronda calificada. Genera otra para seguir practicando.';
+ toEl($('.out',el))};
+
+$$('.prac').forEach(el=>{const m=el.dataset.m,fin=m==='final',opts=fin?[12,18,24]:[5,8,10,15],def=fin?12:8;
+ el.innerHTML=`<h3>${fin?'Genera tu examen':'Practica'}</h3><p class="mute">${fin?'Dos ejercicios de cada bloque por cada 12, en desorden.':'Preguntas abiertas: lee el código, haz la prueba de escritorio y escribe tu respuesta. Cada ronda trae ejercicios nuevos.'}</p>
+ <div class="ctl"><label>Ejercicios <select class="cnt">${opts.map(v=>`<option${v===def?' selected':''}>${v}</option>`).join('')}</select></label><button class="pri gen">Generar ejercicios</button></div>
+ <div class="qs"><p class="empty">Dale a “Generar ejercicios” para empezar.</p></div>
+ <div class="bar" hidden><button class="pri grade">Calificar</button><span class="mute info"></span></div><div class="out"></div>`;
+ $('.gen',el).addEventListener('click',()=>gen(el));$('.grade',el).addEventListener('click',()=>grade(el));
+ el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.classList.contains('redo'))gen(el,el._redo);else if(t.classList.contains('again'))gen(el)})});
+
+/* ---------- vistas, sesión y mapa ---------- */
+const VIEWS=['inicio','mapa','b1','b2','b3','b4','b5','b6','final','errores'];
+let curV=null;
+const setBest=m=>{const e=$(`#v-${m} .best`);if(!e)return;const u=U(),p=u&&u.mods[m];e.textContent=p?`tu mejor calificación: ${p.best.toFixed(1)}`:'sin intentar'};
+const renderUsers=()=>{const L=Object.entries(DB.users).sort((a,b)=>(b[1].seen||0)-(a[1].seen||0));
+ $('#users').innerHTML=L.length?'<span class="mute" style="width:100%">O continúa en este dispositivo como:</span>'+L.map(([k,u])=>`<button type="button" data-u="${esc(k)}">${esc(u.name)}</button>`).join(''):''};
+const renderMap=()=>{const u=U();let done=0;
+ $('#mods').innerHTML=MODS.map(([id,t,s])=>{const p=u.mods[id],d=p&&p.best>=8;if(d)done++;
+  const st=!p?'Sin intentar':d?`Completado ✓ · mejor ${p.best.toFixed(1)}`:`Mejor ${p.best.toFixed(1)} · ${p.tries} ${p.tries===1?'intento':'intentos'}`;
+  return`<div class="mod${d?' done':''}"><span class="mute">${t}</span><h3>${s}</h3><span class="st">${st}</span><button class="${d?'':'pri'}" data-go="${id}">${p?'Continuar':'Empezar'}</button></div>`}).join('');
+ $('#avance').textContent=`${done} de ${MODS.length} bloques completados · ${u.errs.length} ${u.errs.length===1?'error guardado':'errores guardados'} para repasar`;
+ $('#avbar').style.width=(done/MODS.length*100)+'%'};
+const renderErr=()=>{const E=U().errs;
+ $('#errlist').innerHTML=E.length?E.map(e=>`<div class="q bad"><h4>${esc(MNAME[e.m]||'')}</h4><p class="mute">${new Date(e.t).toLocaleDateString('es-MX')}</p><p>${e.txt}</p>${e.code?`<pre class="code">${codeHTML(e.code,false)}</pre>`:''}${e.ask?`<p class="ask">${e.ask}</p>`:''}<table class="et"><tr><th>Dato</th><th>Pusiste</th><th>Correcto</th></tr>${e.items.map(x=>`<tr><td>${esc(x.l)}</td><td class="r">${x.y?esc(x.y):'(vacío)'}</td><td class="okt">${esc(x.a)}</td></tr>`).join('')}</table><div class="exp"><b class="r">Así se resuelve:</b> ${e.exp}</div><p><button data-go="${esc(e.m)}">Practicar este bloque</button></p></div>`).join(''):'<p class="empty">No tienes errores guardados. ¡Sigue así!</p>';
+ $('#errclr').hidden=!E.length;$('#errok').innerHTML=''};
+const show=v=>{if(!VIEWS.includes(v))v=U()?'mapa':'inicio';if(v!=='inicio'&&!U())v='inicio';
+ if(location.hash.slice(1)!==v){try{location.hash=v}catch(_){}}
+ if(v===curV)return;curV=v;
+ $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$('#top').hidden=v==='inicio';
+ if(v==='inicio')renderUsers();if(v==='mapa')renderMap();if(v==='errores')renderErr();if(NEXT[v])setBest(v);
+ try{window.scrollTo(0,0)}catch(_){}};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();curV=null;show(b.dataset.go)}});
+const login=n=>{n=String(n||'').trim().replace(/\s+/g,' ').slice(0,40);if(!n)return false;const k=norm(n);if(!DB.users[k])DB.users[k]={name:n,mods:{},errs:[]};DB.users[k].seen=Date.now();DB.cur=k;save();$('#hi').textContent='Hola, '+DB.users[k].name;return true};
+$('#login').addEventListener('submit',e=>{e.preventDefault();if(login($('#nombre').value)){curV=null;show('mapa')}else $('#nombre').focus()});
+$('#users').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=DB.users[b.dataset.u];if(u&&login(u.name)){curV=null;show('mapa')}});
+$('#salir').addEventListener('click',()=>{DB.cur=null;save();$('#nombre').value='';curV=null;show('inicio')});
+$('#borrar').addEventListener('click',()=>{$('#borrarok').innerHTML='¿Seguro? Se borra todo tu avance en este dispositivo. <button type="button" id="bsi">Sí, borrar</button> <button type="button" id="bno">Cancelar</button>';
+ $('#bsi').onclick=()=>{delete DB.users[DB.cur];DB.cur=null;save();$('#borrarok').innerHTML='';curV=null;show('inicio')};$('#bno').onclick=()=>{$('#borrarok').innerHTML=''}});
+$('#errclr').addEventListener('click',()=>{$('#errok').innerHTML='¿Borrar todos tus errores guardados? <button type="button" id="esi">Sí, borrar</button> <button type="button" id="eno">Cancelar</button>';
+ $('#esi').onclick=()=>{U().errs=[];save();renderErr()};$('#eno').onclick=()=>{$('#errok').innerHTML=''}});
+if(U())$('#hi').textContent='Hola, '+U().name;
+show(location.hash.slice(1)||(U()?'mapa':'inicio'));
+}
+</script>
+</body>
+</html>
